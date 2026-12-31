@@ -1,6 +1,6 @@
 <style>
   .ny-ribbon {
-    background: linear-gradient(90deg, #0f2942 0%, #1e4976 35%, #991b1b 70%, #0f2942 100%);
+    background: linear-gradient(90deg, #14532d 0%, #b91c1c 50%, #14532d 100%);
     color: #fef3c7;
     font-size: 13px;
     font-weight: 600;
@@ -44,6 +44,26 @@
   @media (prefers-reduced-motion: reduce) {
     .ny-snowflake { display: none !important; }
   }
+
+  body { background-color: #fdf8f6 !important; }
+  .header-nav-bar, .nav-bar, nav.main-nav {
+    background: #14532d !important;
+    border-bottom: 3px solid #b91c1c !important;
+  }
+  .sidebar-widget-header, .widget-title, .card-header-dark {
+    background: linear-gradient(90deg, #14532d 0%, #166534 100%) !important;
+    border-bottom: 2px solid #b91c1c !important;
+    color: #fef3c7 !important;
+  }
+  .btn-primary, button[type="submit"], .badge-category {
+    background-color: #b91c1c !important;
+    border-color: #991b1b !important;
+    color: #ffffff !important;
+  }
+  .btn-primary:hover, button[type="submit"]:hover {
+    background-color: #991b1b !important;
+  }
+  a:hover { color: #b91c1c; }
 </style>
 
 <%
@@ -81,7 +101,7 @@
             <% if (user.avatar_url) { %>
               <img src="<%= user.avatar_url %>" alt="" style="width:28px; height:28px; border-radius:50%; object-fit:cover; border:2px solid #f59e0b;">
             <% } %>
-            <span style="font-size:13px; font-weight:600; color:#0f2942;"><%= user.name %></span>
+            <span style="font-size:13px; font-weight:600; color:#14532d;"><%= user.name %></span>
             <button type="button"
                     onclick="fetch('/api/v1/auth/logout', { method: 'POST' }).then(() => location.reload())"
                     style="font-size:12px; padding:5px 10px; border-radius:6px; border:1px solid #cbd5e1; background:#f8fafc; color:#334155; cursor:pointer; font-weight:600;">
@@ -89,7 +109,7 @@
             </button>
           </div>
         <% } else if (String(siteConfig.registration_enabled ?? '1') !== '0') { %>
-          <a href="/auth" style="font-size:13px; font-weight:600; padding:6px 14px; border-radius:8px; background:#0f2942; color:#fef3c7; border:1px solid #f59e0b;">
+          <a href="/auth" style="font-size:13px; font-weight:600; padding:6px 14px; border-radius:8px; background:#14532d; color:#fef3c7; border:1px solid #f59e0b;">
             <%= t('public.auth_login_btn') %>
           </a>
         <% } %>
