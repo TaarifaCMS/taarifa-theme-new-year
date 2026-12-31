@@ -8,7 +8,7 @@ test('theme.json conforms to Taarifa CMS Theme Engine contract', () => {
   const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
 
   assert.equal(manifest.name, 'new-year');
-  assert.equal(manifest.version, '1.0.4');
+  assert.equal(manifest.version, '1.0.5');
   assert.equal(manifest.fallbackTheme, 'default');
   assert.ok(Array.isArray(manifest.layoutRows) && manifest.layoutRows.length > 0);
   assert.match(manifest.primaryColor, /^#[0-9a-fA-F]{6}$/);
