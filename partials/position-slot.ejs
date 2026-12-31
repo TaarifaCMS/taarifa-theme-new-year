@@ -1,0 +1,85 @@
+<% const slotWidgets = (typeof positionModules !== 'undefined' && positionModules && positionModules[slot]) ? positionModules[slot] : []; %>
+<% const isCatPage = (typeof category !== 'undefined' && category && Array.isArray(category.children)); %>
+<% slotWidgets.forEach(w => { %>
+  <% if (w.code === 'site_logo') { %>
+    <div class="widget" style="padding: 12px 14px;">
+      <%- include('./position-modules/site_logo', { slot }) %>
+    </div>
+  <% } else if (w.code === 'issues_feed') { %>
+    <%- include('./position-modules/issues_feed', { widget: w, slot }) %>
+  <% } else if (w.code === 'custom_menu' && ((Array.isArray(w.items) && w.items.length > 0) || w.show_home)) { %>
+    <%- include('./position-modules/custom_menu', { widget: w, slot }) %>
+  <% } else if (w.code === 'categories_tree' && !isCatPage) { %>
+    <%- include('./position-modules/categories_tree', { widget: w }) %>
+  <% } else if (w.code === 'most_read' && typeof mostRead !== 'undefined' && mostRead.length > 0) { %>
+    <section class="widget">
+      <h3 class="widget-header"><%= t('public.widget_most_read') %></h3>
+      <div class="widget-body">
+        <ul class="most-read-list">
+          <% mostRead.forEach(item => { %>
+            <li>
+              <a href="<%= typeof localeUrl === "function" ? localeUrl('/article/' + (item.id) + '-' + (item.alias)) : ('/article/' + (item.id) + '-' + (item.alias)) %>"><%= item.title %></a>
+              <span class="hits-label"><%= t('public.hits_count', { count: item.hits }) %></span>
+            </li>
+          <% }) %>
+        </ul>
+      </div>
+    </section>
+  <% } else if (w.code === 'most_discussed' && typeof mostDiscussed !== 'undefined' && mostDiscussed.length > 0) { %>
+    <section class="widget">
+      <h3 class="widget-header"><%= t('public.widget_most_discussed') %></h3>
+      <div class="widget-body">
+        <ul class="most-read-list">
+          <% mostDiscussed.forEach(item => { %>
+            <li>
+              <a href="<%= typeof localeUrl === "function" ? localeUrl('/article/' + (item.id) + '-' + (item.alias)) : ('/article/' + (item.id) + '-' + (item.alias)) %>"><%= item.title %></a>
+              <span class="hits-label"><%= t('public.comments_count', { count: item.comments_count }) %></span>
+            </li>
+          <% }) %>
+        </ul>
+      </div>
+    </section>
+  <% } else if (w.code === 'recently_read' && typeof recentlyRead !== 'undefined' && recentlyRead.length > 0) { %>
+    <section class="widget">
+      <h3 class="widget-header"><%= t('public.widget_recently_read') %></h3>
+      <div class="widget-body">
+        <ul class="archive-list">
+          <% recentlyRead.forEach(item => { %>
+            <li>• <a href="<%= typeof localeUrl === "function" ? localeUrl('/article/' + (item.id) + '-' + (item.alias)) : ('/article/' + (item.id) + '-' + (item.alias)) %>"><%= item.title %></a></li>
+          <% }) %>
+        </ul>
+      </div>
+    </section>
+  <% } else if (w.code === 'info') { %>
+    <section class="widget">
+      <h3 class="widget-header"><%= t('public.widget_info') %></h3>
+      <div class="widget-body">
+        <ul class="info-list">
+          <li><a href="/info/advertisers"><%= t('public.advertisers') %></a></li>
+          <li><a href="/info/contacts"><%= t('public.contacts') %></a></li>
+        </ul>
+      </div>
+    </section>
+  <% } else if (w.code === 'search') { %>
+    <section class="widget">
+      <h3 class="widget-header"><%= t('public.widget_search') %></h3>
+      <div class="widget-body">
+        <form action="<%= typeof localeUrl === "function" ? localeUrl('/search') : ('/search') %>" method="GET" class="search-form">
+          <input type="text" name="q" placeholder="<%= t('public.search_placeholder') %>" value="<%= typeof searchQuery !== 'undefined' ? searchQuery : '' %>">
+          <button type="submit"><%= t('public.search_button') %></button>
+        </form>
+      </div>
+    </section>
+  <% } else if (w.code === 'archive' && typeof years !== 'undefined' && years.length > 0) { %>
+    <section class="widget">
+      <h3 class="widget-header"><%= t('public.widget_archive') %></h3>
+      <div class="widget-body">
+        <ul class="archive-list">
+          <% years.forEach(y => { %>
+            <li><a href="<%= typeof localeUrl === "function" ? localeUrl('/archive/' + (y.year)) : ('/archive/' + (y.year)) %>"><%= y.year %></a></li>
+          <% }) %>
+        </ul>
+      </div>
+    </section>
+  <% } %>
+<% }) %>

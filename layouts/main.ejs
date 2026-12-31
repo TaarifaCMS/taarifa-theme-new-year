@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="<%= typeof htmlLang !== 'undefined' && htmlLang ? htmlLang : (typeof currentLang !== 'undefined' ? currentLang : (typeof defaultLang !== 'undefined' ? defaultLang : 'ru')) %>">
+<head>
+  <%- include('../partials/layout/head-meta') %>
+  <link rel="stylesheet" href="/themes/<%= activeTheme %>/css/theme.css">
+  <link rel="stylesheet" href="/themes/<%= activeTheme %>/css/custom.css">
+  <%
+    const tCfg = (typeof themeConfig !== 'undefined' && themeConfig) ? themeConfig : {
+      containerMaxWidth: 1320, columnGap: 24, primaryColor: '#0B132B',
+      accentColor: '#10B981', bgColor: '#F8FAFC',
+      fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Inter, sans-serif",
+      baseFontSize: 15, layoutRows: []
+    };
+    const layoutRows = Array.isArray(tCfg.layoutRows) ? tCfg.layoutRows : [];
+    const headerRows = layoutRows.filter(r => r.zone === 'header');
+    const beforeMainRows = layoutRows.filter(r => r.zone === 'before_main');
+    const mainRow = layoutRows.find(r => r.zone === 'main') || {
+      id: 'main_body', zone: 'main',
+      columns: [
+        { slot: 'left', percent: 18 },
+        { slot: 'component', percent: 60, isCore: true },
+        { slot: 'right', percent: 22 }
+      ]
+    };
+    const afterMainRows = layoutRows.filter(r => r.zone === 'after_main');
+    const footerRows = layoutRows.filter(r => r.zone === 'footer');
+    function buildGridTemplate(cols) {
+      const list = Array.isArray(cols) && cols.length > 0 ? cols : [{ percent: 100 }];
+      return list.map(c => `minmax(0, ${Number(c.percent) || 100}fr)`).join(' ');
+    }
+  %>
+  <style>
+    :root {
+      --brand-dark: <%= tCfg.primaryColor %>;
+      --brand-accent: <%= tCfg.accentColor %>;
+      --brand-grad: linear-gradient(135deg, #5B4CE6 0%, #1E88E5 50%, #10B981 100%);
+      --ta-container-max: <%= tCfg.containerMaxWidth %>px;
+      --ta-col-gap: <%= tCfg.columnGap %>px;
+    }
+    body { background-color: <%= tCfg.bgColor %>; font-family: <%= tCfg.fontFamily %>; font-size: <%= tCfg.baseFontSize %>px; margin: 0; }
+    .header-top-inner, .modern-nav-inner, .page-wrapper, .footer-inner, .ta-fluid-row-inner {
+      max-width: var(--ta-container-max); margin-left: auto; margin-right: auto; width: 100%; box-sizing: border-box;
+    }
+    .ta-fluid-row { width: 100%; box-sizing: border-box; }
+    .ta-fluid-row-inner { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--ta-col-gap); padding: 0 16px; align-items: start; }
+    .ta-fluid-col { min-width: 0; }
+    @media (min-width: 640px) and (max-width: 959px) {
+      .ta-fluid-row-inner.ta-has-multi-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .ta-fluid-row-inner.ta-is-main-row { grid-template-columns: minmax(0, 1fr); }
+    }
+    @media (min-width: 960px) { .ta-fluid-row-inner[data-desktop-cols] { grid-template-columns: var(--desktop-cols); } }
+  </style>
+  <link rel="stylesheet" href="/css/taarifa-content.css">
+</head>
+<body>
+  <%
+    function hasSlotContent(slotName) {
+      const hasW = typeof positionModules !== 'undefined' && positionModules && Array.isArray(positionModules[slotName]) && positionModules[slotName].length > 0;
+      const hasB = typeof banners !== 'undefined' && banners && Array.isArray(banners[slotName]) && banners[slotName].length > 0;
+      const hasP = typeof pollsByPosition !== 'undefined' && pollsByPosition && Array.isArray(pollsByPosition[slotName]) && pollsByPosition[slotName].length > 0;
+      const hasM = typeof menusByPosition !== 'undefined' && menusByPosition && Array.isArray(menusByPosition[slotName]) && menusByPosition[slotName].length > 0;
+      const hasIssues = typeof issuesFeedData !== 'undefined' && issuesFeedData && issuesFeedData.position === slotName;
+      const isLogoHere = String(siteConfig.logo_enabled ?? '1') !== '0' && (siteConfig.logo_position || 'header_top') === slotName;
+      const isLangHere = String(siteConfig.language_switcher_enabled ?? '1') !== '0' && (siteConfig.language_switcher_position || 'header_top') === slotName;
+      return hasW || hasB || hasP || hasM || hasIssues || isLogoHere || isLangHere;
+    }
+  %>
+  <%- include('../partials/header') %>
+
+  <% [
+    { rows: headerRows, cls: 'ta-zone-header', st: 'padding: 10px 0;', filter: c => c.slot !== 'header_nav' },
+    { rows: beforeMainRows, cls: 'ta-zone-before-main', st: 'margin-top: 16px;', filter: () => true }
+  ].forEach(grp => { grp.rows.forEach(row => {
+    const cols = (row.columns || []).filter(grp.filter);
+    if (!cols.some(c => hasSlotContent(c.slot))) return;
+  %>
+    <section class="ta-fluid-row <%= grp.cls %>" id="row-<%= row.id %>" style="<%= grp.st %>">
+      <div class="ta-fluid-row-inner <%= cols.length > 1 ? 'ta-has-multi-cols' : '' %>" data-desktop-cols="1" style="--desktop-cols: <%= buildGridTemplate(cols) %>;">
+        <% cols.forEach(col => { %>
+          <div class="ta-fluid-col ta-slot-<%= col.slot %>"><%- include('../partials/layout/slot-column', { slot: col.slot }) %></div>
+        <% }) %>
+      </div>
+    </section>
+  <% }); }); %>
+
+  <% if (typeof hideSidebars !== 'undefined' && hideSidebars) { %>
+    <div style="max-width: var(--ta-container-max); margin: 32px auto; padding: 0 20px;"><%- body %></div>
+  <% } else {
+    const mainCols = (mainRow.columns || []).filter(col => col.isCore || col.slot === 'component' || hasSlotContent(col.slot));
+  %>
+    <div class="ta-fluid-row ta-zone-main" id="row-<%= mainRow.id %>" style="margin-top: 20px; margin-bottom: 24px;">
+      <div class="ta-fluid-row-inner ta-is-main-row <%= mainCols.length > 1 ? 'ta-has-multi-cols' : '' %>" data-desktop-cols="1" style="--desktop-cols: <%= buildGridTemplate(mainCols) %>;">
+        <% mainCols.forEach(col => { %>
+          <% if (col.isCore || col.slot === 'component') { %>
+            <main class="main-content ta-fluid-col">
+              <%- include('../partials/banner-slot', { slot: 'center_top' }) %>
+              <%- include('../partials/poll-slot', { slot: 'center_top' }) %>
+              <%- include('../partials/position-slot', { slot: 'center_top' }) %>
+              <div class="content-area"><%- body %></div>
+              <%- include('../partials/position-slot', { slot: 'center_bottom' }) %>
+              <%- include('../partials/banner-slot', { slot: 'center_bottom' }) %>
+              <%- include('../partials/poll-slot', { slot: 'center_bottom' }) %>
+            </main>
+          <% } else if (col.slot === 'left') { %>
+            <aside class="sidebar-left ta-fluid-col"><%- include('../partials/sidebar-left') %></aside>
+          <% } else if (col.slot === 'right') { %>
+            <aside class="sidebar-right ta-fluid-col"><%- include('../partials/sidebar-right') %></aside>
+          <% } else { %>
+            <aside class="ta-fluid-col ta-slot-<%= col.slot %>">
+              <%- include('../partials/banner-slot', { slot: col.slot }) %>
+              <%- include('../partials/poll-slot', { slot: col.slot }) %>
+              <%- include('../partials/position-slot', { slot: col.slot }) %>
+            </aside>
+          <% } %>
+        <% }) %>
+      </div>
+    </div>
+  <% } %>
+
+  <% [
+    { rows: afterMainRows, cls: 'ta-zone-after-main', st: 'margin-bottom: 20px;', filter: () => true },
+    { rows: footerRows, cls: 'ta-zone-footer-extra', st: 'margin-bottom: 16px;', filter: c => !['footer_left', 'footer_center', 'footer_right'].includes(c.slot) }
+  ].forEach(grp => { grp.rows.forEach(row => {
+    const cols = (row.columns || []).filter(grp.filter);
+    if (!cols.some(c => hasSlotContent(c.slot))) return;
+  %>
+    <section class="ta-fluid-row <%= grp.cls %>" id="row-<%= row.id %>" style="<%= grp.st %>">
+      <div class="ta-fluid-row-inner <%= cols.length > 1 ? 'ta-has-multi-cols' : '' %>" data-desktop-cols="1" style="--desktop-cols: <%= buildGridTemplate(cols) %>;">
+        <% cols.forEach(col => { %>
+          <div class="ta-fluid-col ta-slot-<%= col.slot %>"><%- include('../partials/layout/slot-column', { slot: col.slot }) %></div>
+        <% }) %>
+      </div>
+    </section>
+  <% }); }); %>
+
+  <%- include('../partials/footer') %>
+  <%- include('../partials/layout/scripts') %>
+</body>
+</html>

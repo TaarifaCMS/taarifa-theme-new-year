@@ -1,0 +1,9 @@
+<%
+  const slotName = typeof slot !== 'undefined' ? slot : '';
+  const slotPolls = (typeof pollsByPosition !== 'undefined' && pollsByPosition && Array.isArray(pollsByPosition[slotName]))
+    ? pollsByPosition[slotName]
+    : [];
+%>
+<% slotPolls.forEach(p => { %>
+  <%- include('./position-modules/poll-card', { poll: p, standalone: false }) %>
+<% }) %>

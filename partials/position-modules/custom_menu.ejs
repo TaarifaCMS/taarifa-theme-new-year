@@ -1,0 +1,420 @@
+<%
+  const isVertical = slot === 'left' || slot === 'right';
+  const isRightSidebar = slot === 'right';
+  const rawNodes = Array.isArray(widget.items) ? widget.items : [];
+  const menuNodes = widget.show_home
+    ? [{ title: t('public.home'), link: (typeof localeUrl === 'function' ? localeUrl('/') : '/'), type: 'home', icon: '🏠', children: [], recent_articles: [] }, ...rawNodes]
+    : rawNodes;
+  const articlesLimit = widget.items_limit ? Number(widget.items_limit) : 5;
+  const allowMenuArticles = widget.show_articles === undefined ? true : Boolean(widget.show_articles);
+  const allowMenuSubcats = widget.show_subcategories === undefined ? true : Boolean(widget.show_subcategories);
+
+  const activeUrl = (typeof currentPath !== 'undefined' && currentPath) ? String(currentPath) : '/';
+  const activeCatId = (typeof category !== 'undefined' && category && category.id)
+    ? Number(category.id)
+    : ((typeof article !== 'undefined' && article && article.catid) ? Number(article.catid) : null);
+
+  // Собираем ID текущей рубрики и всех её родительских рубрик из дерева categories
+  const activeCatChain = new Set();
+  if (activeCatId) {
+    activeCatChain.add(activeCatId);
+    function collectCatAncestors(nodes, targetId) {
+      for (const c of nodes || []) {
+        if (Number(c.id) === targetId) return true;
+        if (Array.isArray(c.children) && collectCatAncestors(c.children, targetId)) {
+          activeCatChain.add(Number(c.id));
+          return true;
+        }
+      }
+      return false;
+    }
+    collectCatAncestors(typeof categories !== 'undefined' ? categories : [], activeCatId);
+  }
+
+  function normalizePath(url) {
+    if (!url || url === '#') return '';
+    try {
+      const parsed = new URL(url, 'http://localhost');
+      return parsed.pathname.replace(/\/+$/, '') || '/';
+    } catch (_) {
+      return String(url).split('?')[0].replace(/\/+$/, '') || '/';
+    }
+  }
+
+  const cleanCurrentPath = normalizePath(activeUrl);
+
+  const activeArticleId = (typeof article !== 'undefined' && article && article.id) ? Number(article.id) : null;
+
+  function isExactMatch(node) {
+    if (!node || node.type === 'separator') return false;
+    if (node.type === 'article' && activeArticleId && Number(node.target_id) === activeArticleId) return true;
+    const nodePath = normalizePath(node.link);
+    return Boolean(nodePath && cleanCurrentPath === nodePath);
+  }
+
+  function treeHasExactMatch(nodes) {
+    for (const n of nodes || []) {
+      if (isExactMatch(n)) return true;
+      if (Array.isArray(n.children) && treeHasExactMatch(n.children)) return true;
+    }
+    return false;
+  }
+
+  const hasExactMenuMatch = treeHasExactMatch(menuNodes);
+
+  function isNodeActive(node) {
+    if (!node || node.type === 'separator') return false;
+    if (isExactMatch(node)) return true;
+
+    if (!hasExactMenuMatch) {
+      const nodePath = normalizePath(node.link);
+      if (nodePath && nodePath !== '/' && cleanCurrentPath.startsWith(nodePath + '/')) {
+        return true;
+      }
+      if (node.type === 'category' && node.target_id && activeCatChain.has(Number(node.target_id))) {
+        return true;
+      }
+    }
+
+    if (Array.isArray(node.children) && node.children.some(child => isNodeActive(child))) {
+      return true;
+    }
+
+    return false;
+  }
+
+  function renderIcon(icon) {
+    if (!icon) return '';
+    if (icon.startsWith('/') || icon.startsWith('http')) {
+      return '<img src="' + icon + '" alt="" class="nav-cat-icon-img">';
+    }
+    return '<span class="nav-cat-icon-emoji">' + icon + '</span>';
+  }
+
+  function renderVerticalFlyout(nodes) {
+    if (!nodes || nodes.length === 0) return '';
+    let html = '<ul class="' + (isRightSidebar ? 'ta-vmenu-flyout ta-vmenu-flyout-left' : 'ta-vmenu-flyout ta-vmenu-flyout-right') + '">';
+    for (const node of nodes) {
+      const href = node.link || '#';
+      const targetAttr = Number(node.browser_nav) === 1 ? ' target="_blank" rel="noopener"' : '';
+      const hasChildren = allowMenuSubcats && node.children && node.children.length > 0;
+      const activeCls = isNodeActive(node) ? ' is-active' : '';
+
+      html += '<li class="ta-vmenu-item' + (hasChildren ? ' has-flyout' : '') + activeCls + '">';
+      if (node.type === 'separator') {
+        html += '<div class="ta-vmenu-sep">' + renderIcon(node.icon) + node.title + '</div>';
+      } else {
+        html += '<a href="' + href + '" class="ta-vmenu-link' + activeCls + '"' + targetAttr + '>';
+        html += '<span class="ta-vmenu-label">' + renderIcon(node.icon) + '<span>' + node.title + '</span></span>';
+        if (hasChildren) {
+          html += '<span class="ta-vmenu-arrow">' + (isRightSidebar ? '◂' : '▸') + '</span>';
+        }
+        html += '</a>';
+      }
+      if (hasChildren) {
+        html += renderVerticalFlyout(node.children);
+      }
+      html += '</li>';
+    }
+    html += '</ul>';
+    return html;
+  }
+
+  function renderHorizontalDropdown(node) {
+    const hasChildren = allowMenuSubcats && node.children && node.children.length > 0;
+    const articles = (allowMenuArticles && node.recent_articles) ? node.recent_articles.slice(0, articlesLimit) : [];
+    const hasArticles = articles.length > 0;
+    if (!hasChildren && !hasArticles) return '';
+
+    let html = '<div class="nav-mega-dropdown">';
+
+    if (hasChildren) {
+      html += '<div class="nav-subcats-col">';
+      html += '<div class="nav-drop-heading">' + t('public.menu_subcategories') + '</div>';
+      for (const child of node.children) {
+        const href = child.link || '#';
+        const targetAttr = Number(child.browser_nav) === 1 ? ' target="_blank" rel="noopener"' : '';
+        const childArticles = child.recent_articles ? child.recent_articles.slice(0, articlesLimit) : [];
+        const hasSub = (allowMenuSubcats && child.children && child.children.length > 0) || (allowMenuArticles && childArticles.length > 0);
+        const activeCls = isNodeActive(child) ? ' is-active' : '';
+
+        html += '<div class="nav-subitem' + (hasSub ? ' has-flyout' : '') + '">';
+        if (child.type === 'separator') {
+          html += '<div class="nav-drop-heading" style="margin-top:4px;">' + renderIcon(child.icon) + child.title + '</div>';
+        } else {
+          html += '<a href="' + href + '" class="nav-sublink' + activeCls + '"' + targetAttr + '>';
+          html += '<span style="display:inline-flex;align-items:center;gap:6px;">' + renderIcon(child.icon) + child.title + '</span>';
+          if (hasSub) html += '<span class="nav-arrow-right">▸</span>';
+          html += '</a>';
+        }
+        if (hasSub) {
+          html += '<div class="nav-flyout-menu">' + renderHorizontalDropdown(child) + '</div>';
+        }
+        html += '</div>';
+      }
+      html += '</div>';
+    }
+
+    if (hasArticles) {
+      html += '<div class="nav-articles-col">';
+      html += '<div class="nav-drop-heading">' + t('public.menu_section_articles') + '</div>';
+      for (const art of articles) {
+        const artHref = typeof localeUrl === 'function' ? localeUrl('/article/' + art.id + '-' + (art.slug || art.alias)) : ('/article/' + art.id + '-' + (art.slug || art.alias));
+        html += '<a href="' + artHref + '" class="nav-art-link">• ' + art.title + '</a>';
+      }
+      html += '</div>';
+    }
+
+    html += '</div>';
+    return html;
+  }
+%>
+
+<% if (isVertical) { %>
+  <section class="widget ta-vmenu-widget">
+    <h3 class="widget-header"><%= widget.title %></h3>
+    <div class="widget-body ta-vmenu-body">
+      <ul class="ta-vmenu-list">
+        <% menuNodes.forEach(node => {
+          const href = node.link || '#';
+          const targetAttr = Number(node.browser_nav) === 1 ? ' target="_blank" rel="noopener"' : '';
+          const hasChildren = allowMenuSubcats && node.children && node.children.length > 0;
+          const activeCls = isNodeActive(node) ? 'is-active' : '';
+        %>
+          <li class="ta-vmenu-item <%= hasChildren ? 'has-flyout' : '' %> <%= activeCls %>">
+            <% if (node.type === 'separator') { %>
+              <div class="ta-vmenu-sep"><%- renderIcon(node.icon) %><%= node.title %></div>
+            <% } else { %>
+              <a href="<%= href %>" class="ta-vmenu-link <%= activeCls %>" <%- targetAttr %>>
+                <span class="ta-vmenu-label"><%- renderIcon(node.icon) %><span><%= node.title %></span></span>
+                <% if (hasChildren) { %>
+                  <span class="ta-vmenu-arrow"><%= isRightSidebar ? '◂' : '▸' %></span>
+                <% } %>
+              </a>
+            <% } %>
+            <% if (hasChildren) { %>
+              <%- renderVerticalFlyout(node.children) %>
+            <% } %>
+          </li>
+        <% }) %>
+      </ul>
+    </div>
+  </section>
+<% } else { %>
+  <nav class="modern-nav ta-hmenu-slot">
+    <div class="modern-nav-inner">
+      <% menuNodes.forEach(node => {
+        const nodeArticles = (allowMenuArticles && node.recent_articles) ? node.recent_articles.slice(0, articlesLimit) : [];
+        const hasDrop = (allowMenuSubcats && node.children && node.children.length > 0) || nodeArticles.length > 0;
+        const href = node.link || '/';
+        const activeCls = isNodeActive(node) ? 'is-active' : '';
+        const targetAttr = Number(node.browser_nav) === 1 ? 'target="_blank" rel="noopener"' : '';
+      %>
+        <div class="modern-nav-item <%= hasDrop ? 'has-dropdown' : '' %>">
+          <a href="<%= href %>" class="nav-pill <%= activeCls %>" <%- targetAttr %> style="display:inline-flex; align-items:center; gap:6px;">
+            <%- renderIcon(node.icon) %>
+            <span><%= node.title %></span>
+            <% if (hasDrop) { %><span class="nav-caret">▾</span><% } %>
+          </a>
+          <% if (hasDrop) { %>
+            <%- renderHorizontalDropdown(node) %>
+          <% } %>
+        </div>
+      <% }) %>
+    </div>
+  </nav>
+<% } %>
+
+<style>
+  /* --- Общие иконки пунктов --- */
+  .nav-cat-icon-img { width: 16px; height: 16px; object-fit: contain; vertical-align: middle; }
+  .nav-cat-icon-emoji { font-size: 14px; line-height: 1; }
+
+  /* --- Активный пункт и активный родительский пункт меню (фирменный градиент Taarifa) --- */
+  .nav-pill.is-active,
+  .nav-sublink.is-active,
+  .ta-vmenu-link.is-active {
+    background: var(--ta-brand-grad, linear-gradient(135deg, #6366f1 0%, #14b8a6 100%)) !important;
+    color: #ffffff !important;
+    font-weight: 700;
+    box-shadow: 0 4px 12px rgba(20, 184, 166, 0.25);
+  }
+  .nav-sublink.is-active .nav-arrow-right,
+  .ta-vmenu-link.is-active .ta-vmenu-arrow {
+    color: #ffffff !important;
+  }
+
+  /* --- Горизонтальный режим (header_nav, center_*, footer) --- */
+  .modern-nav-inner { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; }
+  .modern-nav-item { position: relative; }
+  .nav-caret { font-size: 11px; opacity: 0.8; }
+
+  .modern-nav-item > .nav-mega-dropdown {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    min-width: 240px;
+    max-width: 560px;
+    background: #ffffff;
+    color: #0f172a;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    box-shadow: 0 14px 32px rgba(15, 23, 42, 0.16);
+    padding: 12px;
+    z-index: 1200;
+    gap: 16px;
+  }
+  .modern-nav-item:hover > .nav-mega-dropdown { display: flex; }
+
+  .nav-subcats-col { min-width: 200px; display: flex; flex-direction: column; gap: 2px; }
+  .nav-articles-col { min-width: 240px; max-width: 300px; border-left: 1px solid #f1f5f9; padding-left: 14px; display: flex; flex-direction: column; gap: 4px; }
+  .nav-subcats-col:only-child { width: 100%; }
+  .nav-articles-col:only-child { border-left: none; padding-left: 0; }
+
+  .nav-drop-heading {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #64748b;
+    padding: 2px 8px 6px;
+    border-bottom: 1px solid #f1f5f9;
+    margin-bottom: 4px;
+  }
+
+  .nav-subitem { position: relative; }
+  .nav-sublink {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 10px;
+    border-radius: 6px;
+    color: #1e293b;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .nav-sublink:hover:not(.is-active) { background: #f1f5f9; color: var(--brand-dark, #0B132B); }
+  .nav-arrow-right { font-size: 11px; color: #94a3b8; }
+
+  .nav-flyout-menu {
+    display: none;
+    position: absolute;
+    top: -6px;
+    left: 100%;
+    padding-left: 6px;
+    z-index: 1300;
+  }
+  .nav-flyout-menu > .nav-mega-dropdown {
+    display: flex;
+    position: static;
+    min-width: 220px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    box-shadow: 0 14px 32px rgba(15, 23, 42, 0.16);
+    padding: 12px;
+    gap: 16px;
+  }
+  .nav-subitem.has-flyout:hover > .nav-flyout-menu { display: block; }
+
+  .nav-art-link {
+    display: block;
+    padding: 5px 8px;
+    border-radius: 6px;
+    font-size: 12.5px;
+    line-height: 1.35;
+    color: #334155;
+    text-decoration: none;
+  }
+  .nav-art-link:hover { background: #f8fafc; color: #2563eb; }
+
+  /* --- Вертикальный каскадный режим (left, right) --- */
+  .ta-vmenu-widget,
+  .ta-vmenu-body { overflow: visible !important; }
+  .ta-vmenu-list,
+  .ta-vmenu-flyout {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .ta-vmenu-item { position: relative; }
+  .ta-vmenu-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 8px 10px;
+    border-radius: 7px;
+    color: #1e293b;
+    text-decoration: none;
+    font-size: 13.5px;
+    font-weight: 600;
+    line-height: 1.3;
+    transition: background-color 0.15s, color 0.15s;
+  }
+  .ta-vmenu-label { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
+  .ta-vmenu-item:hover > .ta-vmenu-link:not(.is-active) { background: #f1f5f9; color: var(--brand-dark, #0B132B); }
+  .ta-vmenu-arrow { font-size: 11px; color: #94a3b8; flex-shrink: 0; }
+  .ta-vmenu-item:hover > .ta-vmenu-link:not(.is-active) .ta-vmenu-arrow { color: var(--brand-dark, #0B132B); }
+  .ta-vmenu-sep {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #64748b;
+    padding: 8px 10px 4px;
+  }
+
+  .ta-vmenu-flyout {
+    display: none;
+    position: absolute;
+    top: -6px;
+    min-width: 220px;
+    max-width: 280px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    box-shadow: 0 14px 32px rgba(15, 23, 42, 0.16);
+    padding: 6px;
+    z-index: 1350;
+  }
+  .ta-vmenu-flyout-right { left: calc(100% + 4px); }
+  .ta-vmenu-flyout-left { right: calc(100% + 4px); }
+
+  /* Невидимый мостик для плавного перехода курсора во вложенное меню */
+  .ta-vmenu-flyout-right::before,
+  .ta-vmenu-flyout-left::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 10px;
+  }
+  .ta-vmenu-flyout-right::before { left: -8px; }
+  .ta-vmenu-flyout-left::before { right: -8px; }
+
+  .ta-vmenu-item.has-flyout:hover > .ta-vmenu-flyout {
+    display: flex;
+  }
+
+  @media (max-width: 899px) {
+    .ta-vmenu-flyout {
+      position: static;
+      box-shadow: none;
+      border: none;
+      border-left: 2px solid #e2e8f0;
+      border-radius: 0;
+      padding: 2px 0 2px 12px;
+      margin-top: 2px;
+      max-width: none;
+    }
+    .ta-vmenu-flyout::before { display: none; }
+  }
+</style>

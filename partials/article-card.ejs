@@ -1,0 +1,79 @@
+<%
+  const cardMode = typeof mode !== 'undefined' ? mode : 'grid';
+  const maxChars = cardMode === 'list' ? 280 : 170;
+
+  function cleanExcerpt(rawHtml, limit) {
+    const plain = String(rawHtml || '')
+      .replace(/<[^>]+>/g, ' ')
+      .replace(/&nbsp;/gi, ' ')
+      .replace(/&quot;/gi, '"')
+      .replace(/&laquo;/gi, '«')
+      .replace(/&raquo;/gi, '»')
+      .replace(/&mdash;/gi, '—')
+      .replace(/&ndash;/gi, '–')
+      .replace(/&amp;/gi, '&')
+      .replace(/\s+/g, ' ')
+      .trim();
+    if (plain.length <= limit) return plain;
+    const sliced = plain.slice(0, limit);
+    const lastSpace = sliced.lastIndexOf(' ');
+    return (lastSpace > 40 ? sliced.slice(0, lastSpace) : sliced) + '…';
+  }
+
+  const excerptText = cleanExcerpt(art.introtext, maxChars);
+  const dateText = art.formattedDate || formatDate(art.created);
+  const articleHref = typeof localeUrl === "function" ? localeUrl('/article/' + (art.id) + '-' + (art.alias)) : ('/article/' + (art.id) + '-' + (art.alias));
+
+  let parsedCardImages = {};
+  if (art.images) {
+    try { parsedCardImages = typeof art.images === 'string' ? JSON.parse(art.images) : art.images; } catch (_) {}
+  }
+  const coverImg = String(
+    parsedCardImages.image_intro
+    || (Array.isArray(parsedCardImages.gallery) && parsedCardImages.gallery[0])
+    || ''
+  ).trim();
+%>
+<article class="news-card" style="display:flex; flex-direction:column; justify-content:space-between; height:100%; box-sizing:border-box;">
+  <div>
+    <div class="card-meta" style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+      <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+        <% if (art.rubric) { %>
+          <a href="<%= typeof localeUrl === "function" ? localeUrl('/category/' + (art.rubric_alias)) : ('/category/' + (art.rubric_alias)) %>" class="rubric-badge"><%= art.rubric %></a>
+        <% } %>
+        <% if (art.issue_number) { %>
+          <span style="font-size:11px; background:#EEF2FF; color:#4338CA; padding:2px 8px; border-radius:999px; font-weight:600;">
+            <%= t('admin.issues_num_prefix', { number: art.issue_number }) %>
+          </span>
+        <% } %>
+      </div>
+      <time class="meta-date"><%= dateText %></time>
+    </div>
+
+    <h2 class="news-card-title" style="margin:4px 0 10px;">
+      <a href="<%= articleHref %>"><%= art.title %></a>
+    </h2>
+
+    <div class="news-card-body clearfix <%= coverImg ? 'has-cover' : '' %>">
+      <% if (coverImg) { %>
+        <a href="<%= articleHref %>" class="news-card-cover">
+          <img src="<%= coverImg %>" alt="<%= art.title %>" loading="lazy"
+               onload="if (this.naturalHeight > this.naturalWidth) this.closest('.news-card-body')?.classList.add('is-portrait');">
+        </a>
+      <% } %>
+
+      <% if (excerptText) { %>
+        <div class="news-card-excerpt"><%= excerptText %></div>
+      <% } %>
+    </div>
+  </div>
+
+  <div class="card-footer" style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-top:12px; padding-top:10px; border-top:1px solid #F1F5F9;">
+    <span style="font-size:12px; color:#64748B; display:inline-flex; align-items:center; gap:8px;">
+      <% if (art.author_name) { %><span>✍ <%= art.author_name %></span><% } %>
+      <span>👁 <%= art.hits || 0 %></span>
+      <span>💬 <%= art.comments_count || 0 %></span>
+    </span>
+    <a href="<%= articleHref %>" class="read-more-link"><%= t('public.read_more') %></a>
+  </div>
+</article>

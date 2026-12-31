@@ -1,0 +1,91 @@
+<% const catUrl = typeof localeUrl === 'function' ? localeUrl('/category/' + category.alias) : ('/category/' + category.alias); %>
+<nav aria-label="Breadcrumb" style="font-size:13px; color:#64748B; margin-bottom:10px; display:flex; align-items:center; flex-wrap:wrap; gap:6px;">
+  <a href="<%= typeof localeUrl === 'function' ? localeUrl('/') : '/' %>" style="color:#64748B; text-decoration:none;"><%= t('public.home') %></a>
+  <span>›</span>
+  <% if (category.parent_title && category.parent_alias) { %>
+    <a href="<%= typeof localeUrl === 'function' ? localeUrl('/category/' + category.parent_alias) : ('/category/' + category.parent_alias) %>" style="color:#64748B; text-decoration:none;"><%= category.parent_title %></a>
+    <span>›</span>
+  <% } %>
+  <span style="color:var(--brand-dark, #0B132B); font-weight:600;"><%= category.title %></span>
+</nav>
+
+<header style="margin-bottom:20px;">
+  <div style="display:flex; align-items:center; gap:12px;">
+    <% if (category.icon) { %>
+      <% if (category.icon.startsWith('/') || category.icon.startsWith('http')) { %>
+        <img src="<%= category.icon %>" alt="<%= category.title %>" style="width:36px; height:36px; object-fit:contain; flex-shrink:0;">
+      <% } else { %>
+        <span style="font-size:30px; line-height:1; flex-shrink:0;"><%= category.icon %></span>
+      <% } %>
+    <% } %>
+    <h1 style="font-size:28px; font-weight:800; color:var(--brand-dark, #0B132B); margin:0; line-height:1.25;">
+      <%= category.title %>
+    </h1>
+  </div>
+
+  <% if (category.intro_text && category.intro_text.trim()) { %>
+    <p style="margin:8px 0 0; font-size:15px; line-height:1.55; color:#475569;">
+      <%= category.intro_text %>
+    </p>
+  <% } %>
+</header>
+
+<%
+  const allActiveWidgets = Object.values((typeof positionModules !== 'undefined' && positionModules) ? positionModules : {}).flat();
+  const catWidget = allActiveWidgets.find(w => w.code === 'categories_tree');
+%>
+<% if (catWidget) { %>
+  <%- include('../partials/position-modules/categories_tree', { widget: catWidget }) %>
+<% } %>
+
+<% if (articles && articles.length > 0) { %>
+  <div class="articles-feed">
+    <% articles.forEach(article => { %>
+      <%- include(themeView('partials/category-card'), { article }) %>
+    <% }) %>
+  </div>
+
+  <script>
+    const COPIED_LABEL = <%- JSON.stringify(t('common.copied')) %>;
+
+    function copyArticleLink(btn, path) {
+      const fullUrl = window.location.origin + path;
+      if (navigator.share) {
+        navigator.share({ url: fullUrl }).catch(() => {});
+        return;
+      }
+      navigator.clipboard.writeText(fullUrl);
+      const label = btn.querySelector('span');
+      const prev = label.textContent;
+      label.textContent = COPIED_LABEL;
+      btn.style.borderColor = '#10B981';
+      btn.style.color = '#059669';
+      setTimeout(() => {
+        label.textContent = prev;
+        btn.style.borderColor = '#CBD5E1';
+        btn.style.color = 'var(--brand-dark, #0B132B)';
+      }, 1500);
+    }
+  </script>
+
+  <% if (typeof totalPages !== 'undefined' && totalPages > 1) { %>
+    <nav class="pagination" style="display:flex; gap:6px; justify-content:center; margin-top:24px;">
+      <% for (let p = 1; p <= totalPages; p++) { %>
+        <a href="<%= catUrl %>?page=<%= p %>"
+           style="padding:7px 13px; border-radius:8px; text-decoration:none; font-weight:600; font-size:13px; <%= Number(currentPage) === p ? 'background:var(--brand-dark, #0B132B); color:#fff;' : 'background:#fff; color:#334155; border:1px solid #CBD5E1;' %>">
+          <%= p %>
+        </a>
+      <% } %>
+    </nav>
+  <% } %>
+<% } else { %>
+  <div style="background:#FFFFFF; border:1px solid #E2E8F0; border-radius:12px; padding:32px 20px; text-align:center; color:#64748B;">
+    <%= t('public.no_articles') %>
+  </div>
+<% } %>
+
+<% if (category.description && category.description.trim()) { %>
+  <section class="category-seo-description" style="margin-top:24px; background:#FFFFFF; border:1px solid #E2E8F0; border-radius:12px; padding:18px 22px; font-size:14px; line-height:1.65; color:#475569;">
+    <%- category.description %>
+  </section>
+<% } %>

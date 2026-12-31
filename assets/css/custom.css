@@ -1,0 +1,35 @@
+/* Пользовательские переопределения темы Taarifa */
+
+/* Адаптивные таблицы в материалах */
+.article-body table,
+.ta-article-table,
+.se-wrapper-inner table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 16px 0;
+  font-size: 14px;
+  background: #FFFFFF;
+  border: 1px solid #CBD5E1;
+}
+.article-body th,
+.article-body td,
+.ta-article-table th,
+.ta-article-table td,
+.se-wrapper-inner th,
+.se-wrapper-inner td {
+  border: 1px solid #CBD5E1;
+  padding: 9px 12px;
+  text-align: left;
+  vertical-align: top;
+}
+.article-body th,
+.ta-article-table th,
+.se-wrapper-inner th {
+  background: #F1F5F9;
+  font-weight: 700;
+  color: #0F172A;
+}
+.article-body tr:nth-child(even) td,
+.ta-article-table tr:nth-child(even) td {
+  background: #F8FAFC;
+}

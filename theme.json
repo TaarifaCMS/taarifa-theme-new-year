@@ -1,6 +1,6 @@
 {
   "name": "new-year",
-  "version": "1.0.0",
+  "version": "1.0.2",
   "title": "Winter & New Year Festive",
   "category": "Themes",
   "description": "Festive winter editorial theme with sapphire & gold palette, multilingual New Year banner and gentle snowfall",
@@ -19,8 +19,18 @@
       "title": "Шапка (Top)",
       "zone": "header",
       "columns": [
-        { "slot": "logo_top", "percent": 40, "color": "#0f2942", "isCore": false },
-        { "slot": "auth_top", "percent": 60, "color": "#0369a1", "isCore": false }
+        {
+          "slot": "logo_top",
+          "percent": 40,
+          "color": "#0f2942",
+          "isCore": false
+        },
+        {
+          "slot": "auth_top",
+          "percent": 60,
+          "color": "#0369a1",
+          "isCore": false
+        }
       ]
     },
     {
@@ -28,7 +38,12 @@
       "title": "Навигация (Header Nav)",
       "zone": "header",
       "columns": [
-        { "slot": "header_nav", "percent": 100, "color": "#0d9488", "isCore": false }
+        {
+          "slot": "header_nav",
+          "percent": 100,
+          "color": "#0d9488",
+          "isCore": false
+        }
       ]
     },
     {
@@ -36,7 +51,12 @@
       "title": "Блок под шапкой (Under Top)",
       "zone": "before_main",
       "columns": [
-        { "slot": "under_top", "percent": 100, "color": "#b91c1c", "isCore": false }
+        {
+          "slot": "under_top",
+          "percent": 100,
+          "color": "#b91c1c",
+          "isCore": false
+        }
       ]
     },
     {
@@ -44,9 +64,24 @@
       "title": "Основная сетка (Main Body)",
       "zone": "main",
       "columns": [
-        { "slot": "left", "percent": 18, "color": "#047857", "isCore": false },
-        { "slot": "component", "percent": 60, "color": "#0f2942", "isCore": true },
-        { "slot": "right", "percent": 22, "color": "#d97706", "isCore": false }
+        {
+          "slot": "left",
+          "percent": 18,
+          "color": "#047857",
+          "isCore": false
+        },
+        {
+          "slot": "component",
+          "percent": 60,
+          "color": "#0f2942",
+          "isCore": true
+        },
+        {
+          "slot": "right",
+          "percent": 22,
+          "color": "#d97706",
+          "isCore": false
+        }
       ]
     },
     {
@@ -54,7 +89,12 @@
       "title": "Нижняя секция (Bottom)",
       "zone": "after_main",
       "columns": [
-        { "slot": "bottom", "percent": 100, "color": "#7c3aed", "isCore": false }
+        {
+          "slot": "bottom",
+          "percent": 100,
+          "color": "#7c3aed",
+          "isCore": false
+        }
       ]
     },
     {
@@ -62,9 +102,24 @@
       "title": "Подвал (Footer)",
       "zone": "footer",
       "columns": [
-        { "slot": "footer_left", "percent": 34, "color": "#0f2942", "isCore": false },
-        { "slot": "footer_center", "percent": 33, "color": "#1e3a5f", "isCore": false },
-        { "slot": "footer_right", "percent": 33, "color": "#0f2942", "isCore": false }
+        {
+          "slot": "footer_left",
+          "percent": 34,
+          "color": "#0f2942",
+          "isCore": false
+        },
+        {
+          "slot": "footer_center",
+          "percent": 33,
+          "color": "#1e3a5f",
+          "isCore": false
+        },
+        {
+          "slot": "footer_right",
+          "percent": 33,
+          "color": "#0f2942",
+          "isCore": false
+        }
       ]
     }
   ]

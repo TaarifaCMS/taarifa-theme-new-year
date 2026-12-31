@@ -1,0 +1,180 @@
+<div style="max-width: 460px; margin: 20px auto 40px; background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 12px; padding: 28px; box-shadow: 0 4px 20px rgba(11,19,43,0.05);">
+  <div style="display:flex; gap:8px; margin-bottom:22px; border-bottom:1px solid #E2E8F0; padding-bottom:12px;">
+    <button type="button" id="tabLoginBtn" class="read-more-btn" style="border:none; cursor:pointer; flex:1;" onclick="switchAuthTab('login')"><%= t('public.auth_tab_login') %></button>
+    <button type="button" id="tabRegBtn" style="background:#F1F5F9; color:#334155; border:none; border-radius:8px; font-weight:600; padding:8px 16px; cursor:pointer; flex:1;" onclick="switchAuthTab('register')"><%= t('public.auth_tab_register') %></button>
+  </div>
+
+  <% if (oauthError) { %>
+    <div style="background:#FEE2E2; color:#991B1B; padding:10px 12px; border-radius:8px; font-size:13px; margin-bottom:16px;">
+      <%= oauthError %>
+    </div>
+  <% } %>
+
+  <form id="loginReaderForm" style="display:flex; flex-direction:column; gap:12px;">
+    <div style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:10px; padding:14px; display:flex; flex-direction:column; gap:8px;">
+      <label style="font-size:13px; font-weight:600; color:#334155;">E-mail
+        <input type="email" id="lEmail" autocomplete="email" placeholder="user@example.com"
+               style="width:100%; padding:10px; margin-top:4px; border:1px solid #CBD5E1; border-radius:8px; background:#fff;">
+      </label>
+
+      <div style="display:flex; align-items:center; gap:10px; margin:2px 0;">
+        <span style="flex:1; height:1px; background:#CBD5E1;"></span>
+        <span style="font-size:12px; font-weight:600; color:#64748B; text-transform:lowercase;"><%= t('public.auth_or') %></span>
+        <span style="flex:1; height:1px; background:#CBD5E1;"></span>
+      </div>
+
+      <label style="font-size:13px; font-weight:600; color:#334155;"><%= t('public.auth_phone') %>
+        <input type="tel" id="lPhone" autocomplete="tel" placeholder="+381 60 123 45 67"
+               style="width:100%; padding:10px; margin-top:4px; border:1px solid #CBD5E1; border-radius:8px; background:#fff;">
+      </label>
+      <div style="font-size:11px; color:#64748B;"><%= t('public.auth_login_hint') %></div>
+    </div>
+
+    <label style="font-size:13px; font-weight:600; color:#334155;"><%= t('public.auth_password') %>
+      <input type="password" id="lPassword" autocomplete="current-password" required
+             style="width:100%; padding:10px; margin-top:4px; border:1px solid #CBD5E1; border-radius:8px;">
+    </label>
+
+    <button type="submit" class="read-more-btn" style="border:none; cursor:pointer; width:100%; padding:11px; margin-top:4px;"><%= t('public.auth_login_btn') %></button>
+    <div id="loginMsg" style="font-size:13px; color:#DC2626; font-weight:600;"></div>
+  </form>
+
+  <form id="regReaderForm" style="display:none; flex-direction:column; gap:12px;">
+    <label style="font-size:13px; font-weight:600; color:#334155;"><%= t('public.auth_name_label') %>
+      <input type="text" id="rName" autocomplete="name" placeholder="<%= t('public.auth_name_ph') %>" required
+             style="width:100%; padding:10px; margin-top:4px; border:1px solid #CBD5E1; border-radius:8px;">
+    </label>
+
+    <div style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:10px; padding:14px; display:flex; flex-direction:column; gap:8px;">
+      <label style="font-size:13px; font-weight:600; color:#334155;">E-mail
+        <input type="email" id="rEmail" autocomplete="email" placeholder="user@example.com"
+               style="width:100%; padding:10px; margin-top:4px; border:1px solid #CBD5E1; border-radius:8px; background:#fff;">
+      </label>
+
+      <div style="display:flex; align-items:center; gap:10px; margin:2px 0;">
+        <span style="flex:1; height:1px; background:#CBD5E1;"></span>
+        <span style="font-size:12px; font-weight:600; color:#64748B; text-transform:lowercase;"><%= t('public.auth_or') %></span>
+        <span style="flex:1; height:1px; background:#CBD5E1;"></span>
+      </div>
+
+      <label style="font-size:13px; font-weight:600; color:#334155;"><%= t('public.auth_phone') %>
+        <input type="tel" id="rPhone" autocomplete="tel" placeholder="+381 60 123 45 67"
+               style="width:100%; padding:10px; margin-top:4px; border:1px solid #CBD5E1; border-radius:8px; background:#fff;">
+      </label>
+      <div style="font-size:11px; color:#64748B;"><%= t('public.auth_reg_hint') %></div>
+    </div>
+
+    <label style="font-size:13px; font-weight:600; color:#334155;"><%= t('public.auth_new_password') %>
+      <input type="password" id="rPassword" autocomplete="new-password" minlength="6" required
+             style="width:100%; padding:10px; margin-top:4px; border:1px solid #CBD5E1; border-radius:8px;">
+    </label>
+
+    <button type="submit" class="read-more-btn" style="border:none; cursor:pointer; width:100%; padding:11px; margin-top:4px;"><%= t('public.auth_reg_btn') %></button>
+    <div id="regMsg" style="font-size:13px; color:#DC2626; font-weight:600;"></div>
+  </form>
+
+  <%
+    const hasGoogle = siteConfig.auth_google_enabled === '1' && siteConfig.auth_google_client_id;
+    const hasFacebook = siteConfig.auth_facebook_enabled === '1' && siteConfig.auth_facebook_app_id;
+    const hasTelegram = siteConfig.auth_telegram_enabled === '1' && siteConfig.auth_telegram_bot_username;
+  %>
+  <% if (hasGoogle || hasFacebook || hasTelegram) { %>
+    <div style="margin-top:22px; padding-top:18px; border-top:1px solid #E2E8F0;">
+      <div style="text-align:center; font-size:12px; color:#64748B; margin-bottom:12px;"><%= t('public.auth_oauth_heading') %></div>
+      <div style="display:flex; flex-direction:column; gap:10px; align-items:center;">
+        <% if (hasGoogle) { %>
+          <a href="/auth/google" style="display:flex; align-items:center; justify-content:center; gap:8px; width:100%; padding:10px; border:1px solid #CBD5E1; border-radius:8px; color:#0F172A; font-weight:600; font-size:13px; background:#fff;">
+            <span>G</span> <%= t('public.auth_google_btn') %>
+          </a>
+        <% } %>
+        <% if (hasFacebook) { %>
+          <a href="/auth/facebook" style="display:flex; align-items:center; justify-content:center; gap:8px; width:100%; padding:10px; border-radius:8px; color:#FFFFFF; font-weight:600; font-size:13px; background:#1877F2;">
+            <span>f</span> <%= t('public.auth_facebook_btn') %>
+          </a>
+        <% } %>
+        <% if (hasTelegram) { %>
+          <div style="margin-top:4px;">
+            <script async src="https://telegram.org"
+                    data-telegram-login="<%= siteConfig.auth_telegram_bot_username %>"
+                    data-size="large"
+                    data-auth-url="/auth/telegram/callback"
+                    data-request-access="write"></script>
+          </div>
+        <% } %>
+      </div>
+    </div>
+  <% } %>
+</div>
+
+<script>
+const AUTH_CONTACT_REQUIRED_MSG = <%- JSON.stringify(t('public.auth_contact_required')) %>;
+
+function switchAuthTab(tab) {
+  const isLogin = tab === 'login';
+  document.getElementById('loginReaderForm').style.display = isLogin ? 'flex' : 'none';
+  document.getElementById('regReaderForm').style.display = isLogin ? 'none' : 'flex';
+  document.getElementById('tabLoginBtn').style.background = isLogin ? '#0B132B' : '#F1F5F9';
+  document.getElementById('tabLoginBtn').style.color = isLogin ? '#FFFFFF' : '#334155';
+  document.getElementById('tabRegBtn').style.background = !isLogin ? '#0B132B' : '#F1F5F9';
+  document.getElementById('tabRegBtn').style.color = !isLogin ? '#FFFFFF' : '#334155';
+}
+
+document.getElementById('loginReaderForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const msgEl = document.getElementById('loginMsg');
+  msgEl.textContent = '';
+
+  const email = document.getElementById('lEmail').value.trim();
+  const phone = document.getElementById('lPhone').value.trim();
+  if (!email && !phone) {
+    msgEl.textContent = AUTH_CONTACT_REQUIRED_MSG;
+    return;
+  }
+
+  const res = await fetch('/api/v1/auth/login', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      email,
+      phone,
+      password: document.getElementById('lPassword').value
+    })
+  });
+  if (res.ok) {
+    location.href = '/';
+  } else {
+    const err = await res.json();
+    msgEl.textContent = err.message || err.error;
+  }
+});
+
+document.getElementById('regReaderForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const msgEl = document.getElementById('regMsg');
+  msgEl.textContent = '';
+
+  const email = document.getElementById('rEmail').value.trim();
+  const phone = document.getElementById('rPhone').value.trim();
+  if (!email && !phone) {
+    msgEl.textContent = AUTH_CONTACT_REQUIRED_MSG;
+    return;
+  }
+
+  const res = await fetch('/api/v1/auth/register', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      name: document.getElementById('rName').value,
+      email,
+      phone,
+      password: document.getElementById('rPassword').value
+    })
+  });
+  if (res.ok) {
+    location.href = '/';
+  } else {
+    const err = await res.json();
+    msgEl.textContent = err.message || err.error;
+  }
+});
+</script>

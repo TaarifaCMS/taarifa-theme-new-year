@@ -1,0 +1,12 @@
+<% if (siteConfig.language_switcher_position === 'right') { %>
+  <section class="widget">
+    <div class="widget-body" style="display:flex; justify-content:space-between; align-items:center;">
+      <span style="font-size:13px; font-weight:600; color:#334155;"><%= t('public.language_label') %></span>
+      <%- include('./position-modules/language_switcher') %>
+    </div>
+  </section>
+<% } %>
+<%- include('./position-slot', { slot: 'right' }) %>
+<%- include('./banner-slot', { slot: 'right' }) %>
+
+<%- include('./poll-slot', { slot: 'right' }) %>

@@ -1,0 +1,30 @@
+<% if (typeof currentViewId !== 'undefined' && currentViewId) { %>
+  <script>
+    (() => {
+      const viewId = Number('<%= currentViewId %>');
+      const pageTitle = document.title || '';
+      let startTs = Date.now();
+      fetch('/api/v1/stats/duration', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ view_id: viewId, duration_sec: 0, page_title: pageTitle })
+      }).catch(() => {});
+      function sendTime() {
+        const sec = Math.round((Date.now() - startTs) / 1000);
+        startTs = Date.now();
+        if (sec >= 1 && navigator.sendBeacon) {
+          navigator.sendBeacon('/api/v1/stats/duration', new Blob(
+            [JSON.stringify({ view_id: viewId, duration_sec: sec, page_title: pageTitle })],
+            { type: 'application/json' }
+          ));
+        }
+      }
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'hidden') sendTime();
+        else startTs = Date.now();
+      });
+      window.addEventListener('pagehide', sendTime);
+    })();
+  </script>
+<% } %>
+<script src="/js/taarifa-gallery.js" defer></script>

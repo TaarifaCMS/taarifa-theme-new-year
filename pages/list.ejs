@@ -1,0 +1,29 @@
+<section class="news-stream">
+  <h2 class="issue-title"><%= listHeading %></h2>
+
+  <% if (typeof listDescription !== 'undefined' && listDescription) { %>
+    <p class="category-desc"><%= listDescription %></p>
+  <% } %>
+
+  <% if (articles.length === 0) { %>
+    <div class="empty-notice"><%= t('public.no_articles') %></div>
+  <% } else { %>
+    <div class="news-cards-grid">
+      <% articles.forEach(art => { %>
+        <%- include(themeView('partials/list-card'), { art }) %>
+      <% }) %>
+    </div>
+
+    <% if (totalPages > 1) { %>
+      <nav class="newspaper-pagination">
+        <% if (page > 1) { %>
+          <a href="<%= baseUrl %>page=<%= page - 1 %>"><%= t('public.page_prev') %></a>
+        <% } %>
+        <span><%= t('public.page_info', { page, totalPages }) %></span>
+        <% if (page < totalPages) { %>
+          <a href="<%= baseUrl %>page=<%= page + 1 %>"><%= t('public.page_next') %></a>
+        <% } %>
+      </nav>
+    <% } %>
+  <% } %>
+</section>

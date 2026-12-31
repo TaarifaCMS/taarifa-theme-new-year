@@ -1,0 +1,24 @@
+<%- include('./banner-slot', { slot: 'footer' }) %>
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-col footer-left">
+      <% if (String(siteConfig.logo_enabled ?? '1') !== '0' && siteConfig.logo_position === 'footer') { %>
+        <div style="margin-bottom:10px;">
+          <%- include('./position-modules/site_logo', { slot: 'footer' }) %>
+        </div>
+      <% } %>
+      <%- siteConfig.footer_left || '' %>
+    </div>
+    <div class="footer-col footer-center">
+      <%- siteConfig.footer_center || '' %>
+    </div>
+    <div class="footer-col footer-right">
+      <%- siteConfig.footer_right || '' %>
+      <% if (String(siteConfig.language_switcher_enabled ?? '1') !== '0' && siteConfig.language_switcher_position === 'footer') { %>
+        <div style="margin-top:10px;">
+          <%- include('./position-modules/language_switcher') %>
+        </div>
+      <% } %>
+    </div>
+  </div>
+</footer>

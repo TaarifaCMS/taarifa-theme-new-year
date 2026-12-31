@@ -1,0 +1,137 @@
+<% if (typeof homeFeed !== 'undefined' && homeFeed && homeFeed.enabled) {
+  const f = homeFeed.filterValues || {};
+  const hasFilters = Array.isArray(homeFeed.enabledFilters) && homeFeed.enabledFilters.length > 0;
+  const isGrid = homeFeed.layout === 'grid';
+  const homeBase = typeof localeUrl === 'function' ? localeUrl('/') : '/';
+
+  function renderCatOptions(nodes, depth = 0, selectedId = null) {
+    let html = '';
+    (nodes || []).forEach(c => {
+      const prefix = depth > 0 ? '— '.repeat(depth) : '';
+      const sel = Number(selectedId) === Number(c.id) ? 'selected' : '';
+      html += `<option value="${c.id}" ${sel}>${prefix}${c.title}</option>`;
+      if (Array.isArray(c.children) && c.children.length > 0) {
+        html += renderCatOptions(c.children, depth + 1, selectedId);
+      }
+    });
+    return html;
+  }
+%>
+<section class="ta-home-feed" style="margin-bottom: 28px;">
+  <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:14px;">
+    <h2 style="margin:0; font-size:20px; color:var(--brand-dark, #0B132B);"><%= t('public.home_feed_title') %></h2>
+
+    <div style="display:flex; flex-wrap:wrap; align-items:center; gap:10px;">
+      <div role="group" aria-label="<%= t('public.view_mode') %>" style="display:inline-flex; border:1px solid #CBD5E1; border-radius:8px; overflow:hidden; background:#fff;">
+        <a href="<%= homeBase %><%= homeFeed.gridSwitchUrl %>"
+           title="<%= t('public.view_grid_title') %>"
+           style="padding:6px 10px; font-size:12px; font-weight:600; text-decoration:none; display:inline-flex; align-items:center; gap:4px; <%= isGrid ? 'background:var(--brand-dark, #0B132B); color:#fff;' : 'color:#475569;' %>">
+          <span>⊞</span><span><%= t('public.view_grid') %></span>
+        </a>
+        <a href="<%= homeBase %><%= homeFeed.listSwitchUrl %>"
+           title="<%= t('public.view_list_title') %>"
+           style="padding:6px 10px; font-size:12px; font-weight:600; text-decoration:none; display:inline-flex; align-items:center; gap:4px; border-left:1px solid #CBD5E1; <%= !isGrid ? 'background:var(--brand-dark, #0B132B); color:#fff;' : 'color:#475569;' %>">
+          <span>☰</span><span><%= t('public.view_list') %></span>
+        </a>
+      </div>
+
+      <form method="get" action="<%= homeBase %>" style="display:flex; align-items:center; gap:6px;">
+        <input type="hidden" name="layout" value="<%= homeFeed.layout %>">
+        <% if (f.catid) { %><input type="hidden" name="catid" value="<%= f.catid %>"><% } %>
+        <% if (f.author) { %><input type="hidden" name="author" value="<%= f.author %>"><% } %>
+        <% if (f.dateFrom) { %><input type="hidden" name="date_from" value="<%= f.dateFrom %>"><% } %>
+        <% if (f.dateTo) { %><input type="hidden" name="date_to" value="<%= f.dateTo %>"><% } %>
+        <% if (f.issueId) { %><input type="hidden" name="issue_id" value="<%= f.issueId %>"><% } %>
+        <% if (f.onlyNew) { %><input type="hidden" name="only_new" value="1"><% } %>
+        <label style="font-size:13px; color:#64748B;"><%= t('public.sort_label') %></label>
+        <select name="sort" onchange="this.form.submit()" style="padding:6px 10px; border:1px solid #CBD5E1; border-radius:8px; background:#fff; font-size:13px;">
+          <option value="date_desc" <%= homeFeed.sort === 'date_desc' ? 'selected' : '' %>><%= t('public.sort_date') %></option>
+          <option value="hits_desc" <%= homeFeed.sort === 'hits_desc' ? 'selected' : '' %>><%= t('public.sort_hits') %></option>
+          <option value="comments_desc" <%= homeFeed.sort === 'comments_desc' ? 'selected' : '' %>><%= t('public.sort_comments') %></option>
+          <option value="author_asc" <%= homeFeed.sort === 'author_asc' ? 'selected' : '' %>><%= t('public.sort_author') %></option>
+        </select>
+      </form>
+    </div>
+  </div>
+
+  <% if (hasFilters) { %>
+    <form method="get" action="<%= homeBase %>" style="display:flex; flex-wrap:wrap; align-items:flex-end; gap:10px; background:#FFFFFF; border:1px solid #E2E8F0; border-radius:10px; padding:12px 14px; margin-bottom:18px;">
+      <input type="hidden" name="sort" value="<%= homeFeed.sort %>">
+      <input type="hidden" name="layout" value="<%= homeFeed.layout %>">
+
+      <% if (homeFeed.enabledFilters.includes('category')) { %>
+        <label style="display:flex; flex-direction:column; gap:4px; font-size:12px; color:#475569;">
+          <span><%= t('public.filter_category') %></span>
+          <select name="catid" style="padding:6px 10px; border:1px solid #CBD5E1; border-radius:6px; background:#fff; font-size:13px; min-width:150px;">
+            <option value=""><%= t('public.filter_all_categories') %></option>
+            <%- renderCatOptions(homeFeed.categoriesList, 0, f.catid) %>
+          </select>
+        </label>
+      <% } %>
+
+      <% if (homeFeed.enabledFilters.includes('author')) { %>
+        <label style="display:flex; flex-direction:column; gap:4px; font-size:12px; color:#475569;">
+          <span><%= t('public.filter_author') %></span>
+          <input type="text" name="author" value="<%= f.author %>" placeholder="<%= t('public.filter_author_ph') %>" style="padding:6px 10px; border:1px solid #CBD5E1; border-radius:6px; font-size:13px;">
+        </label>
+      <% } %>
+
+      <% if (homeFeed.enabledFilters.includes('date')) { %>
+        <div style="display:flex; flex-direction:column; gap:4px; font-size:12px; color:#475569;">
+          <label for="home_filter_date_from"><%= t('public.filter_date_from') %></label>
+          <%- include('../ui/date-input', { id: 'home_filter_date_from', name: 'date_from', value: f.dateFrom }) %>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:4px; font-size:12px; color:#475569;">
+          <label for="home_filter_date_to"><%= t('public.filter_date_to') %></label>
+          <%- include('../ui/date-input', { id: 'home_filter_date_to', name: 'date_to', value: f.dateTo }) %>
+        </div>
+      <% } %>
+
+      <% if (homeFeed.enabledFilters.includes('issue')) { %>
+        <label style="display:flex; flex-direction:column; gap:4px; font-size:12px; color:#475569;">
+          <span><%= t('public.filter_issue') %></span>
+          <select name="issue_id" style="padding:6px 10px; border:1px solid #CBD5E1; border-radius:6px; background:#fff; font-size:13px;">
+            <option value=""><%= t('public.filter_all_issues') %></option>
+            <% (homeFeed.issuesList || []).forEach(iss => { %>
+              <option value="<%= iss.id %>" <%= Number(f.issueId) === Number(iss.id) ? 'selected' : '' %>><%= t('admin.issues_num_prefix', { number: iss.number }) %></option>
+            <% }) %>
+          </select>
+        </label>
+      <% } %>
+
+      <% if (homeFeed.enabledFilters.includes('only_new')) { %>
+        <label style="display:inline-flex; align-items:center; gap:6px; font-size:13px; color:#0F172A; padding-bottom:6px; cursor:pointer;">
+          <input type="checkbox" name="only_new" value="1" <%= f.onlyNew ? 'checked' : '' %>>
+          <span><%= t('public.filter_only_new') %></span>
+        </label>
+      <% } %>
+
+      <div style="display:flex; gap:6px; margin-left:auto;">
+        <button type="submit" style="padding:6px 14px; background:var(--brand-dark, #0B132B); color:#fff; border:none; border-radius:6px; font-size:13px; cursor:pointer;"><%= t('common.apply') %></button>
+        <a href="<%= homeBase %>?layout=<%= homeFeed.layout %>" style="padding:6px 12px; background:#F1F5F9; color:#334155; border-radius:6px; font-size:13px; text-decoration:none;"><%= t('public.filter_reset') %></a>
+      </div>
+    </form>
+  <% } %>
+
+  <% if (homeFeed.articles.length > 0) { %>
+    <div style="display:grid; grid-template-columns: <%= isGrid ? `repeat(${homeFeed.gridCols}, minmax(0, 1fr))` : 'minmax(0, 1fr)' %>; gap:16px;">
+      <% homeFeed.articles.forEach(art => { %>
+        <%- include(themeView('partials/article-card'), { art, mode: homeFeed.layout }) %>
+      <% }) %>
+    </div>
+
+    <% if (homeFeed.totalPages > 1) { %>
+      <nav aria-label="<%= t('public.pagination') %>" style="display:flex; justify-content:center; flex-wrap:wrap; gap:6px; margin-top:20px;">
+        <% for (let p = 1; p <= homeFeed.totalPages; p++) { %>
+          <a href="<%= homeBase %><%= homeFeed.baseQuery %>page=<%= p %>"
+             style="padding:6px 12px; border-radius:6px; text-decoration:none; font-size:13px; font-weight:600; border:1px solid #CBD5E1; <%= p === homeFeed.page ? 'background:var(--brand-dark, #0B132B); color:#fff; border-color:var(--brand-dark, #0B132B);' : 'background:#fff; color:#0F172A;' %>">
+            <%= p %>
+          </a>
+        <% } %>
+      </nav>
+    <% } %>
+  <% } else { %>
+    <div class="empty-notice"><%= t('public.home_feed_empty') %></div>
+  <% } %>
+</section>
+<% } %>

@@ -1,0 +1,81 @@
+<%
+  const isLangModuleOn = String(siteConfig.language_switcher_enabled ?? '1') !== '0';
+  const rawAllowed = String(siteConfig.enabled_languages || '').trim();
+  const allowedCodes = rawAllowed
+    ? rawAllowed.split(',').map(s => s.trim().toLowerCase()).filter(Boolean)
+    : [];
+
+  const filteredLocales = (availableLocales || []).filter(loc => {
+    if (allowedCodes.length === 0) return true;
+    return allowedCodes.includes(String(loc.code).toLowerCase());
+  });
+%>
+
+<% if (isLangModuleOn && filteredLocales.length > 0) { %>
+  <div class="lang-dropdown" data-lang-dropdown style="position:relative; display:inline-block;">
+    <button type="button"
+            onclick="this.nextElementSibling.classList.toggle('open')"
+            aria-label="<%= t('common.select_language') %>"
+            style="display:inline-flex; align-items:center; gap:6px; padding:6px 11px; border-radius:8px; border:1px solid #CBD5E1; background:#F8FAFC; color:#0B132B; font-size:12.5px; font-weight:700; cursor:pointer;">
+      <span>🌐</span>
+      <span><%= currentLang.toUpperCase() %></span>
+      <span style="font-size:10px; color:#64748B;">▾</span>
+    </button>
+
+    <div class="lang-dropdown-menu">
+      <% filteredLocales.forEach(loc => { %>
+        <% const switchUrl = typeof buildLangUrl === 'function' ? buildLangUrl(loc.code) : ('?lang=' + encodeURIComponent(loc.code)); %>
+        <a href="<%= switchUrl %>"
+           class="lang-dropdown-item <%= currentLang === loc.code ? 'active' : '' %>">
+          <span><%= loc.name || loc.code.toUpperCase() %></span>
+          <span style="font-size:11px; font-weight:700; opacity:0.75;"><%= loc.code.toUpperCase() %></span>
+        </a>
+      <% }) %>
+    </div>
+  </div>
+
+  <style>
+    .lang-dropdown-menu {
+      display: none;
+      position: absolute;
+      top: calc(100% + 6px);
+      right: 0;
+      min-width: 155px;
+      background: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-radius: 10px;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.14);
+      padding: 6px;
+      z-index: 1400;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .lang-dropdown-menu.open { display: flex; }
+    .lang-dropdown-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 10px;
+      border-radius: 7px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #334155;
+      text-decoration: none;
+    }
+    .lang-dropdown-item:hover { background: #F1F5F9; color: #0B132B; }
+    .lang-dropdown-item.active { background: #0B132B; color: #FFFFFF; }
+  </style>
+
+  <script>
+    if (!window.__langDropdownBound) {
+      window.__langDropdownBound = true;
+      document.addEventListener('click', (e) => {
+        document.querySelectorAll('[data-lang-dropdown]').forEach(wrap => {
+          const menu = wrap.querySelector('.lang-dropdown-menu');
+          if (menu && !wrap.contains(e.target)) menu.classList.remove('open');
+        });
+      });
+    }
+  </script>
+<% } %>

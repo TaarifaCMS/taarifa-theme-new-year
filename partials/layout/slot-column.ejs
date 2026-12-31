@@ -1,0 +1,9 @@
+<% if (String(siteConfig.logo_enabled ?? '1') !== '0' && siteConfig.logo_position === slot) { %>
+  <%- include('../position-modules/site_logo', { slot }) %>
+<% } %>
+<% if (String(siteConfig.language_switcher_enabled ?? '1') !== '0' && siteConfig.language_switcher_position === slot) { %>
+  <%- include('../position-modules/language_switcher') %>
+<% } %>
+<%- include('../banner-slot', { slot }) %>
+<%- include('../poll-slot', { slot }) %>
+<%- include('../position-slot', { slot }) %>

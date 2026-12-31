@@ -1,0 +1,40 @@
+<%
+  const isLogoOn = String(siteConfig.logo_enabled ?? '1') !== '0';
+  const currentSlot = typeof slot !== 'undefined' ? slot : 'header_top';
+  const isSidebar = currentSlot === 'left' || currentSlot === 'right';
+  const isFooter = currentSlot === 'footer';
+  const useImage = siteConfig.logo_type === 'image' && Boolean(String(siteConfig.logo_image || '').trim());
+
+  const brandObj = (typeof brand !== 'undefined' && brand) ? brand : { name: 'Taarifa', tagline: 'OPEN-SOURCE CMS' };
+  const mainTitle = String(siteConfig.logo_top_text || '').trim() || String(siteConfig.sitename || '').trim() || brandObj.name;
+  const rawEdition = String(siteConfig.edition_label || '').trim();
+  const subTitle = (!rawEdition || rawEdition === 'OPEN-SOURCE NEWS ENGINE')
+    ? brandObj.tagline
+    : rawEdition;
+  const markSize = isSidebar ? 34 : (isFooter ? 36 : 44);
+%>
+
+<% if (isLogoOn) { %>
+  <a href="<%= typeof localeUrl === "function" ? localeUrl('/') : ('/') %>" class="brand-logo-link ta-logo-slot-<%= currentSlot %>" style="display:inline-flex; align-items:center; gap:10px; text-decoration:none;">
+    <% if (useImage) { %>
+      <img src="<%= siteConfig.logo_image %>" alt="<%= mainTitle %>" class="brand-custom-img" style="max-height:<%= isSidebar ? '40px' : '48px' %>; width:auto; object-fit:contain;">
+    <% } else { %>
+      <svg class="taarifa-mark" width="<%= markSize %>" height="<%= markSize %>" viewBox="0 0 64 64" fill="none" xmlns="http://w3.org">
+        <defs>
+          <linearGradient id="taarifaGrad_<%= currentSlot %>" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#5B4CE6"/>
+            <stop offset="50%" stop-color="#1E88E5"/>
+            <stop offset="100%" stop-color="#10B981"/>
+          </linearGradient>
+        </defs>
+        <path d="M8 12H56L51 22H33L24 52H15L24 22H8V12Z" fill="url(#taarifaGrad_<%= currentSlot %>)"/>
+        <path d="M35 26H48L45 34H37L31 52H25L35 26Z" fill="url(#taarifaGrad_<%= currentSlot %>)" opacity="0.9"/>
+        <path d="M40 38H46L43 46H37L40 38Z" fill="#10B981"/>
+      </svg>
+      <div class="brand-text-group">
+        <span class="brand-title" style="<%= isFooter ? 'color:#FFFFFF;' : '' %><%= isSidebar ? 'font-size:18px;' : '' %>"><%= mainTitle %></span>
+        <span class="brand-subtitle" style="<%= isFooter ? 'color:#94A3B8;' : '' %>"><%= subTitle %></span>
+      </div>
+    <% } %>
+  </a>
+<% } %>

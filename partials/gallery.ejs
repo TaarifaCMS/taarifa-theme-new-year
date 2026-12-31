@@ -1,0 +1,26 @@
+<%
+  const rawList = Array.isArray(typeof images !== 'undefined' ? images : null)
+    ? images.map((u) => String(u || '').trim()).filter(Boolean)
+    : [];
+  const galAlt = typeof alt !== 'undefined' ? String(alt || '') : '';
+%>
+<% if (rawList.length > 0) { %>
+  <div class="ta-gallery <%= rawList.length > 1 ? 'has-thumbs' : 'single-image' %>" data-ta-gallery="<%= JSON.stringify(rawList) %>">
+    <% if (rawList.length > 1) { %>
+      <div class="ta-gallery-side ta-gallery-side-left" data-gal-side="left"></div>
+    <% } %>
+
+    <div class="ta-gallery-stage">
+      <img src="<%= rawList[0] %>" alt="<%= galAlt %>" class="ta-gallery-main-img" data-gal-main>
+      <% if (rawList.length > 1) { %>
+        <button type="button" class="ta-gallery-nav prev" data-gal-nav="-1" aria-label="Previous">‹</button>
+        <button type="button" class="ta-gallery-nav next" data-gal-nav="1" aria-label="Next">›</button>
+        <span class="ta-gallery-counter" data-gal-counter>1 / <%= rawList.length %></span>
+      <% } %>
+    </div>
+
+    <% if (rawList.length > 1) { %>
+      <div class="ta-gallery-side ta-gallery-side-right" data-gal-side="right"></div>
+    <% } %>
+  </div>
+<% } %>

@@ -1,0 +1,19 @@
+<article class="news-card">
+  <div>
+    <div class="card-meta">
+      <% if (art.rubric) { %>
+        <a href="<%= typeof localeUrl === 'function' ? localeUrl('/category/' + art.rubric_alias) : ('/category/' + art.rubric_alias) %>" class="rubric-badge"><%= art.rubric %></a>
+      <% } %>
+      <time class="meta-date"><%= art.formattedDate %></time>
+    </div>
+    <h3 class="news-card-title">
+      <a href="<%= typeof localeUrl === 'function' ? localeUrl('/article/' + art.id + '-' + art.alias) : ('/article/' + art.id + '-' + art.alias) %>"><%= art.title %></a>
+    </h3>
+    <div class="news-card-excerpt">
+      <%= (art.introtext || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 220) %>
+    </div>
+  </div>
+  <div class="card-footer">
+    <a href="<%= typeof localeUrl === 'function' ? localeUrl('/article/' + art.id + '-' + art.alias) : ('/article/' + art.id + '-' + art.alias) %>" class="read-more-link"><%= t('public.read_more') %></a>
+  </div>
+</article>

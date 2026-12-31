@@ -1,0 +1,7 @@
+<section class="news-stream">
+  <%- include('../partials/position-modules/home_news_feed') %>
+
+  <% if (typeof issuesFeedData !== 'undefined' && issuesFeedData && issuesFeedData.position === 'component') { %>
+    <%- include('../partials/position-modules/issues_feed') %>
+  <% } %>
+</section>

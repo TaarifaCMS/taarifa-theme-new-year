@@ -1,0 +1,228 @@
+<%- include('../partials/banner-slot', { slot: 'before_article' }) %>
+<article class="single-article">
+  <% if (article.state === 0) { %>
+    <div class="preview-banner">
+      <%= t('public.preview_banner') %>
+    </div>
+  <% } %>
+
+  <% if (article.catid > 0) { %>
+    <div class="article-meta-top">
+      <% if (article.rubric) { %>
+        <a href="<%= typeof localeUrl === "function" ? localeUrl('/category/' + (article.rubric_alias)) : ('/category/' + (article.rubric_alias)) %>" class="rubric-link">«<%= article.rubric %>»</a>
+      <% } %>
+      <time class="article-date"><%= article.formattedDate %></time>
+    </div>
+  <% } %>
+
+  <h1 class="single-article-title <%= article.catid === 0 ? 'info-page-title' : '' %>"><%= article.title %></h1>
+
+  <% if (article.catid > 0 && article.created_by_alias) { %>
+    <div class="article-author"><%= t('public.author_label') %> <strong><%= article.created_by_alias %></strong></div>
+  <% } %>
+
+  <%
+    let artImages = {};
+    if (article.images) {
+      try { artImages = typeof article.images === 'string' ? JSON.parse(article.images) : article.images; } catch (_) {}
+    }
+    const rawGallery = Array.isArray(artImages.gallery) ? artImages.gallery.filter(Boolean) : [];
+    const mainCover = String(artImages.image_intro || '').trim();
+    const galleryImages = mainCover
+      ? [mainCover, ...rawGallery.filter((u) => u !== mainCover)]
+      : rawGallery;
+  %>
+  <% if (siteConfig.gallery_enabled !== '0' && galleryImages.length > 0) { %>
+    <%- include('../partials/gallery', { images: galleryImages, alt: article.title }) %>
+  <% } %>
+
+  <div class="article-full-content clearfix">
+    <%- article.introtext %>
+    <%- article.fulltext %>
+  </div>
+
+  <% if (article.catid > 0) { %>
+    <div class="article-footer-meta" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+      <span><%= t('public.hits_count', { count: article.hits }) %></span>
+
+      <div class="share-dropdown-wrap" style="position:relative; display:inline-block;">
+        <button type="button" class="share-trigger-btn" onclick="this.parentElement.classList.toggle('open')"
+                style="display:inline-flex; align-items:center; gap:6px; padding:6px 14px; border-radius:8px; border:1px solid #CBD5E1; background:#F8FAFC; color:#0B132B; font-size:13px; font-weight:600; cursor:pointer;">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>
+            <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
+          </svg>
+          <span><%= t('public.share') %></span>
+        </button>
+
+        <div class="share-dropdown-icons">
+          <a href="#" title="Telegram" onclick="return shareArticle(event, 'telegram')" style="background:#26A5E4;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="#fff"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>
+          </a>
+          <a href="#" title="WhatsApp" onclick="return shareArticle(event, 'whatsapp')" style="background:#25D366;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="#fff"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824z"/></svg>
+          </a>
+          <a href="#" title="Facebook" onclick="return shareArticle(event, 'facebook')" style="background:#1877F2;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="#fff"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+          </a>
+          <a href="#" title="X (Twitter)" onclick="return shareArticle(event, 'x')" style="background:#0F172A;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="#fff"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+          </a>
+          <button type="button" title="<%= t('public.copy_link') %>" onclick="shareArticle(event, 'copy', this)" style="background:#64748B;">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <a href="<%= typeof localeUrl === "function" ? localeUrl('/') : ('/') %>">← <%= t('public.home') %></a>
+    </div>
+
+    <style>
+      .share-dropdown-icons {
+        display: none;
+        position: absolute;
+        bottom: 100%;
+        left: 50%;
+        transform: translateX(-50%);
+        padding-bottom: 8px;
+        z-index: 100;
+        gap: 6px;
+      }
+      .share-dropdown-wrap:hover .share-dropdown-icons,
+      .share-dropdown-wrap.open .share-dropdown-icons {
+        display: flex;
+      }
+      .share-dropdown-icons a,
+      .share-dropdown-icons button {
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        border: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        text-decoration: none;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.18);
+        transition: transform 0.15s;
+      }
+      .share-dropdown-icons a:hover,
+      .share-dropdown-icons button:hover {
+        transform: translateY(-2px) scale(1.08);
+      }
+    </style>
+
+    <script>
+      function shareArticle(e, network, btn) {
+        if (e) e.preventDefault();
+        const rawUrl = window.location.href;
+        const url = encodeURIComponent(rawUrl);
+        const title = encodeURIComponent(document.title);
+
+        if (navigator.sendBeacon) {
+          const blob = new Blob([JSON.stringify({ article_id: Number('<%= article.id %>'), network })], { type: 'application/json' });
+          navigator.sendBeacon('/api/v1/stats/share', blob);
+        } else {
+          fetch('/api/v1/stats/share', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ article_id: Number('<%= article.id %>'), network })
+          });
+        }
+
+        if (network === 'telegram') {
+          window.location.href = 'tg://msg_url?url=' + url + '&text=' + title;
+          setTimeout(() => {
+            window.open('https://t.me' + url + '&text=' + title, '_blank', 'noopener');
+          }, 500);
+        } else if (network === 'whatsapp') {
+          window.open('https://whatsapp.com' + title + '%20' + url, '_blank', 'noopener');
+        } else if (network === 'facebook') {
+          window.open('https://facebook.com' + url, '_blank', 'noopener');
+        } else if (network === 'x') {
+          window.open('https://twitter.com' + url + '&text=' + title, '_blank', 'noopener');
+        } else if (network === 'copy') {
+          navigator.clipboard.writeText(rawUrl);
+          if (btn) {
+            btn.style.background = '#10B981';
+            setTimeout(() => { btn.style.background = '#64748B'; }, 1200);
+          }
+        }
+        return false;
+      }
+    </script>
+  <% } %>
+</article>
+<%- include('../partials/banner-slot', { slot: 'after_article' }) %>
+
+<% if (article.catid > 0 && siteConfig.comments_enabled !== '0' && Number(article.allow_comments) === 1) { %>
+  <% const authUser = (typeof user !== 'undefined' && user) ? user : null; %>
+  <% const hasComments = comments && comments.length > 0; %>
+
+  <% if (hasComments || authUser) { %>
+    <section class="comments-section" style="margin-top:28px; background:#fff; border:1px solid #E2E8F0; border-radius:12px; padding:24px;">
+      <h3 style="font-size:18px; color:#0B132B; margin-bottom:16px;"><%= t('public.comments_heading', { count: (comments || []).length }) %></h3>
+
+      <% if (hasComments) { %>
+        <div style="display:flex; flex-direction:column; gap:14px;<%= authUser ? ' margin-bottom:24px;' : '' %>">
+          <% comments.forEach(c => { %>
+            <div style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:8px; padding:12px 16px;">
+              <div style="display:flex; justify-content:space-between; font-size:12px; color:#64748B; margin-bottom:6px;">
+                <strong style="color:#0B132B;"><%= c.author_name %></strong>
+                <span><%= formatDateTime(c.created) %></span>
+              </div>
+              <div style="font-size:14px; color:#1E293B; white-space:pre-line;"><%= c.body %></div>
+            </div>
+          <% }) %>
+        </div>
+      <% } else if (authUser) { %>
+        <p style="font-size:13px; color:#64748B; margin-bottom:20px;"><%= t('public.comments_empty') %></p>
+      <% } %>
+
+      <% if (authUser) { %>
+        <form id="commentForm" style="display:flex; flex-direction:column; gap:10px;">
+          <div style="font-size:13px; color:#475569;">
+            <%= t('public.comment_as') %> <strong style="color:#0B132B;"><%= authUser.name || authUser.username %></strong>
+          </div>
+          <textarea id="cBody" rows="3" placeholder="<%= t('public.comment_placeholder') %>" required style="padding:10px 12px; border:1px solid #CBD5E1; border-radius:8px; font-family:inherit;"></textarea>
+          <div>
+            <button type="submit" class="read-more-btn" style="border:none; cursor:pointer;"><%= t('public.comment_submit') %></button>
+            <span id="commentStatus" style="margin-left:10px; font-size:13px; font-weight:600;"></span>
+          </div>
+        </form>
+
+        <script>
+          const COMMENT_SENT_MSG = <%- JSON.stringify(t('public.comment_sent_moderation')) %>;
+          const COMMENT_ERR_MSG = <%- JSON.stringify(t('public.comment_send_error')) %>;
+
+          document.getElementById('commentForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const statusEl = document.getElementById('commentStatus');
+            const res = await fetch('/api/v1/comments', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                article_id: Number('<%= article.id %>'),
+                body: document.getElementById('cBody').value
+              })
+            });
+            if (res.ok) {
+              const data = await res.json();
+              e.target.reset();
+              if (data.state === 1) {
+                location.reload();
+              } else {
+                statusEl.style.color = '#166534';
+                statusEl.textContent = COMMENT_SENT_MSG;
+              }
+            } else {
+              const err = await res.json();
+              statusEl.style.color = '#dc2626';
+              statusEl.textContent = err.message || err.error || COMMENT_ERR_MSG;
+            }
+          });
+        </script>
+      <% } %>
+    </section>
+  <% } %>
+<% } %>

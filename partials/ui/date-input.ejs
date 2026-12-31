@@ -1,0 +1,165 @@
+<%
+  const inputName = typeof name !== 'undefined' ? name : 'date';
+  const inputId = typeof id !== 'undefined' ? id : ('ta_date_' + inputName + '_' + Math.random().toString(36).slice(2, 7));
+  const rawVal = (typeof value !== 'undefined' && value) ? String(value).trim() : '';
+  const localeCode = (typeof locale !== 'undefined' && locale) ? locale : ((typeof htmlLang !== 'undefined' && htmlLang) ? htmlLang : 'ru-RU');
+  const phText = (typeof placeholder !== 'undefined' && placeholder)
+    ? placeholder
+    : (typeof t === 'function' ? t('public.date_format_placeholder') : '');
+
+  let formattedDisplay = '';
+  if (/^\d{4}-\d{2}-\d{2}$/.test(rawVal)) {
+    const [y, m, d] = rawVal.split('-').map(Number);
+    try {
+      formattedDisplay = new Intl.DateTimeFormat(localeCode, {
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric'
+      }).format(new Date(Date.UTC(y, m - 1, d)));
+    } catch (_) {
+      formattedDisplay = rawVal;
+    }
+  }
+%>
+<div class="ta-date-picker-wrap" data-locale="<%= localeCode %>">
+  <input type="hidden" name="<%= inputName %>" value="<%= rawVal %>" class="ta-date-iso">
+  <input type="text"
+         id="<%= inputId %>"
+         class="ta-date-display"
+         value="<%= formattedDisplay %>"
+         placeholder="<%= phText %>"
+         autocomplete="off"
+         readonly>
+  <button type="button" class="ta-date-clear" title="<%= typeof t === 'function' ? t('public.filter_reset') : '' %>" style="<%= rawVal ? '' : 'display:none;' %>">×</button>
+  <span class="ta-date-icon" aria-hidden="true">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+      <line x1="16" y1="2" x2="16" y2="6"/>
+      <line x1="8" y1="2" x2="8" y2="6"/>
+      <line x1="3" y1="10" x2="21" y2="10"/>
+    </svg>
+  </span>
+  <input type="date" value="<%= rawVal %>" class="ta-date-native" tabindex="-1" aria-hidden="true">
+</div>
+
+<% if (!locals._taDatePickerAssetsIncluded) { locals._taDatePickerAssetsIncluded = true; %>
+<style>
+  .ta-date-picker-wrap {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    width: 100%;
+    min-width: 145px;
+  }
+  .ta-date-picker-wrap .ta-date-display {
+    width: 100%;
+    padding: 5px 46px 5px 8px;
+    border: 1px solid #CBD5E1;
+    border-radius: 6px;
+    font-size: 13px;
+    color: #0F172A;
+    cursor: pointer;
+    background: #fff;
+    box-sizing: border-box;
+  }
+  .ta-date-picker-wrap .ta-date-display::placeholder {
+    color: #64748B;
+  }
+  .ta-date-picker-wrap .ta-date-clear {
+    position: absolute;
+    right: 28px;
+    top: 50%;
+    transform: translateY(-50%);
+    border: none;
+    background: transparent;
+    color: #94A3B8;
+    font-size: 16px;
+    line-height: 1;
+    cursor: pointer;
+    padding: 2px 4px;
+    z-index: 3;
+  }
+  .ta-date-picker-wrap .ta-date-clear:hover {
+    color: #0F172A;
+  }
+  .ta-date-picker-wrap .ta-date-icon {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #334155;
+    display: inline-flex;
+    pointer-events: none;
+    z-index: 2;
+  }
+  .ta-date-picker-wrap .ta-date-native {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+    z-index: 1;
+  }
+</style>
+<script>
+  (() => {
+    if (window.__taDatePickerBound) return;
+    window.__taDatePickerBound = true;
+
+    function formatIsoToLocale(iso, locale) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) return '';
+      const [y, m, d] = iso.split('-').map(Number);
+      try {
+        return new Intl.DateTimeFormat(locale || 'ru-RU', {
+          day: '2-digit',
+          month: '2-digit',
+          year: 'numeric'
+        }).format(new Date(Date.UTC(y, m - 1, d)));
+      } catch (_) {
+        return iso;
+      }
+    }
+
+    document.addEventListener('change', (e) => {
+      const nativeInput = e.target.closest('.ta-date-native');
+      if (!nativeInput) return;
+      const wrap = nativeInput.closest('.ta-date-picker-wrap');
+      if (!wrap) return;
+      const iso = nativeInput.value || '';
+      const hidden = wrap.querySelector('.ta-date-iso');
+      const display = wrap.querySelector('.ta-date-display');
+      const clearBtn = wrap.querySelector('.ta-date-clear');
+      if (hidden) hidden.value = iso;
+      if (display) display.value = formatIsoToLocale(iso, wrap.dataset.locale);
+      if (clearBtn) clearBtn.style.display = iso ? '' : 'none';
+    });
+
+    document.addEventListener('click', (e) => {
+      const clearBtn = e.target.closest('.ta-date-clear');
+      if (clearBtn) {
+        e.preventDefault();
+        e.stopPropagation();
+        const wrap = clearBtn.closest('.ta-date-picker-wrap');
+        if (!wrap) return;
+        const nativeInput = wrap.querySelector('.ta-date-native');
+        const hidden = wrap.querySelector('.ta-date-iso');
+        const display = wrap.querySelector('.ta-date-display');
+        if (nativeInput) nativeInput.value = '';
+        if (hidden) hidden.value = '';
+        if (display) display.value = '';
+        clearBtn.style.display = 'none';
+        return;
+      }
+
+      const wrap = e.target.closest('.ta-date-picker-wrap');
+      if (wrap) {
+        const nativeInput = wrap.querySelector('.ta-date-native');
+        if (nativeInput && typeof nativeInput.showPicker === 'function') {
+          try { nativeInput.showPicker(); } catch (_) {}
+        }
+      }
+    });
+  })();
+</script>
+<% } %>
