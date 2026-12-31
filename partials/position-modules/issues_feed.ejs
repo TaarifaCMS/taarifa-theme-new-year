@@ -6,7 +6,7 @@
 <section class="ta-issues-feed" style="margin-bottom: 24px;">
   <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; background:#FFFFFF; border:1px solid #E2E8F0; border-left:4px solid var(--brand-accent, #10B981); border-radius:10px; padding:12px 16px; margin-bottom:16px;">
     <div>
-      <strong style="color:var(--brand-dark, #0B132B); font-size:17px;"><%= t('public.issue_number', { number: iss.number }) %></strong>
+      <strong style="color:var(--brand-dark, #14532d); font-size:17px;"><%= t('public.issue_number', { number: iss.number }) %></strong>
       <span style="font-size:11px; background:#ECFDF5; color:#065F46; padding:2px 8px; border-radius:999px; font-weight:600; margin-left:6px;">
         <%= issuesFeedData.periodLabelKey ? t(issuesFeedData.periodLabelKey) : issuesFeedData.periodLabel %>
       </span>
@@ -32,7 +32,7 @@
   <nav aria-label="<%= t('public.issues_nav_label') %>" style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; background:#F8FAFC; border:1px solid #E2E8F0; border-radius:10px; padding:10px 14px; margin-top:16px;">
     <div>
       <% if (issuesFeedData.prevIssue) { %>
-        <a href="/?issue=<%= issuesFeedData.prevIssue.id %>" style="font-size:13px; font-weight:600; color:var(--brand-dark, #0B132B); text-decoration:none;">
+        <a href="/?issue=<%= issuesFeedData.prevIssue.id %>" style="font-size:13px; font-weight:600; color:var(--brand-dark, #14532d); text-decoration:none;">
           ← <%= t('public.issue_number', { number: issuesFeedData.prevIssue.number }) %>
         </a>
       <% } else { %>
@@ -53,7 +53,7 @@
 
     <div>
       <% if (issuesFeedData.nextIssue) { %>
-        <a href="/?issue=<%= issuesFeedData.nextIssue.id %>" style="font-size:13px; font-weight:600; color:var(--brand-dark, #0B132B); text-decoration:none;">
+        <a href="/?issue=<%= issuesFeedData.nextIssue.id %>" style="font-size:13px; font-weight:600; color:var(--brand-dark, #14532d); text-decoration:none;">
           <%= t('public.issue_number', { number: issuesFeedData.nextIssue.number }) %> →
         </a>
       <% } else { %>
@@ -65,7 +65,7 @@
 
 <% if (issuesFeedData.showUnassigned) { %>
   <section class="ta-unassigned-period-feed" style="margin-bottom: 24px;">
-    <h3 style="margin:0 0 12px 0; font-size:17px; color:var(--brand-dark, #0B132B);">
+    <h3 style="margin:0 0 12px 0; font-size:17px; color:var(--brand-dark, #14532d);">
       <%= t('public.issue_unassigned_heading', { count: unassigned.length }) %>
     </h3>
     <% if (unassigned.length > 0) { %>

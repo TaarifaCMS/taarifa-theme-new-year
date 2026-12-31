@@ -6,7 +6,7 @@
     <a href="<%= typeof localeUrl === 'function' ? localeUrl('/category/' + category.parent_alias) : ('/category/' + category.parent_alias) %>" style="color:#64748B; text-decoration:none;"><%= category.parent_title %></a>
     <span>›</span>
   <% } %>
-  <span style="color:var(--brand-dark, #0B132B); font-weight:600;"><%= category.title %></span>
+  <span style="color:var(--brand-dark, #14532d); font-weight:600;"><%= category.title %></span>
 </nav>
 
 <header style="margin-bottom:20px;">
@@ -18,7 +18,7 @@
         <span style="font-size:30px; line-height:1; flex-shrink:0;"><%= category.icon %></span>
       <% } %>
     <% } %>
-    <h1 style="font-size:28px; font-weight:800; color:var(--brand-dark, #0B132B); margin:0; line-height:1.25;">
+    <h1 style="font-size:28px; font-weight:800; color:var(--brand-dark, #14532d); margin:0; line-height:1.25;">
       <%= category.title %>
     </h1>
   </div>
@@ -63,7 +63,7 @@
       setTimeout(() => {
         label.textContent = prev;
         btn.style.borderColor = '#CBD5E1';
-        btn.style.color = 'var(--brand-dark, #0B132B)';
+        btn.style.color = 'var(--brand-dark, #14532d)';
       }, 1500);
     }
   </script>
@@ -72,7 +72,7 @@
     <nav class="pagination" style="display:flex; gap:6px; justify-content:center; margin-top:24px;">
       <% for (let p = 1; p <= totalPages; p++) { %>
         <a href="<%= catUrl %>?page=<%= p %>"
-           style="padding:7px 13px; border-radius:8px; text-decoration:none; font-weight:600; font-size:13px; <%= Number(currentPage) === p ? 'background:var(--brand-dark, #0B132B); color:#fff;' : 'background:#fff; color:#334155; border:1px solid #CBD5E1;' %>">
+           style="padding:7px 13px; border-radius:8px; text-decoration:none; font-weight:600; font-size:13px; <%= Number(currentPage) === p ? 'background:var(--brand-dark, #14532d); color:#fff;' : 'background:#fff; color:#334155; border:1px solid #CBD5E1;' %>">
           <%= p %>
         </a>
       <% } %>

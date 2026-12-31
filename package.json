@@ -1,6 +1,6 @@
 {
   "name": "taarifa-theme-new-year",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "description": "Festive Winter & New Year theme for Taarifa CMS",
   "scripts": {
     "test": "node --test tests/*.test.js"

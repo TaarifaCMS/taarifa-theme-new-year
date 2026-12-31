@@ -60,7 +60,7 @@ a:hover {
 .brand-title {
   font-size: 28px;
   font-weight: 800;
-  color: #0B132B;
+  color: #14532d;
   letter-spacing: -0.03em;
   line-height: 1.05;
 }
@@ -106,13 +106,13 @@ a:hover {
 }
 
 .lang-switcher-pill a.active {
-  background: #0B132B;
+  background: #14532d;
   color: #FFFFFF;
 }
 
 /* --- НАВИГАЦИЯ ПО РУБРИКАМ --- */
 .modern-nav {
-  background: #0B132B;
+  background: #14532d;
   padding: 10px 20px;
 }
 
@@ -177,7 +177,7 @@ a:hover {
 }
 
 .hero-title a {
-  color: #0B132B;
+  color: #14532d;
 }
 
 .hero-excerpt {
@@ -247,7 +247,7 @@ a:hover {
 }
 
 .news-card-title a, .article-title a {
-  color: #0B132B;
+  color: #14532d;
 }
 
 .news-card-excerpt, .article-intro {
@@ -273,7 +273,7 @@ a:hover {
 
 .read-more-btn {
   display: inline-block;
-  background: #0B132B;
+  background: #14532d;
   color: #FFFFFF;
   font-size: 13px;
   font-weight: 600;
@@ -298,7 +298,7 @@ a:hover {
 }
 
 .widget-header {
-  background: #0B132B;
+  background: #14532d;
   color: #FFFFFF;
   font-size: 12px;
   font-weight: 700;
@@ -405,7 +405,7 @@ a:hover {
 
 .search-form button {
   padding: 8px 14px;
-  background: #0B132B;
+  background: #14532d;
   color: #FFFFFF;
   border: none;
   border-radius: 8px;
@@ -444,7 +444,7 @@ a:hover {
   font-size: 30px;
   font-weight: 800;
   line-height: 1.25;
-  color: #0B132B;
+  color: #14532d;
   margin-bottom: 14px;
 }
 
@@ -474,7 +474,7 @@ a:hover {
 .article-full-content .newspaper-lead {
   font-size: 18px;
   font-weight: 600;
-  color: #0B132B;
+  color: #14532d;
   border-left: 4px solid #1E88E5;
   background: #F8FAFC;
   padding: 12px 16px;
@@ -548,7 +548,7 @@ a:hover {
 .issue-title {
   font-size: 22px;
   font-weight: 800;
-  color: #0B132B;
+  color: #14532d;
   margin-bottom: 16px;
 }
 
@@ -608,7 +608,7 @@ a:hover {
 
 /* --- ФУТЕР --- */
 .site-footer {
-  background: #0B132B;
+  background: #14532d;
   color: #CBD5E1;
   margin-top: 40px;
   padding: 28px 20px;
@@ -704,3 +704,19 @@ a:hover {
 }
 
 .photo-figure .photo-caption { display: block; font-size: 13px; color: #64748B; margin-top: 6px; font-style: italic; }
+
+/* Merry Christmas Overrides */
+body { background-color: #fdf8f6 !important; }
+.header-nav, .nav-wrap, .modern-nav {
+  background: linear-gradient(90deg, #991b1b 0%, #b91c1c 50%, #991b1b 100%) !important;
+  border-bottom: 3px solid #f59e0b !important;
+}
+.sidebar-card-head, .widget-head, .box-head {
+  background: linear-gradient(90deg, #14532d 0%, #166534 100%) !important;
+  border-bottom: 2px solid #b91c1c !important;
+  color: #fef3c7 !important;
+}
+.modern-footer, footer {
+  background: #14532d !important;
+  border-top: 3px solid #b91c1c !important;
+}

@@ -19,18 +19,18 @@
 %>
 <section class="ta-home-feed" style="margin-bottom: 28px;">
   <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:14px;">
-    <h2 style="margin:0; font-size:20px; color:var(--brand-dark, #0B132B);"><%= t('public.home_feed_title') %></h2>
+    <h2 style="margin:0; font-size:20px; color:var(--brand-dark, #14532d);"><%= t('public.home_feed_title') %></h2>
 
     <div style="display:flex; flex-wrap:wrap; align-items:center; gap:10px;">
       <div role="group" aria-label="<%= t('public.view_mode') %>" style="display:inline-flex; border:1px solid #CBD5E1; border-radius:8px; overflow:hidden; background:#fff;">
         <a href="<%= homeBase %><%= homeFeed.gridSwitchUrl %>"
            title="<%= t('public.view_grid_title') %>"
-           style="padding:6px 10px; font-size:12px; font-weight:600; text-decoration:none; display:inline-flex; align-items:center; gap:4px; <%= isGrid ? 'background:var(--brand-dark, #0B132B); color:#fff;' : 'color:#475569;' %>">
+           style="padding:6px 10px; font-size:12px; font-weight:600; text-decoration:none; display:inline-flex; align-items:center; gap:4px; <%= isGrid ? 'background:var(--brand-dark, #14532d); color:#fff;' : 'color:#475569;' %>">
           <span>⊞</span><span><%= t('public.view_grid') %></span>
         </a>
         <a href="<%= homeBase %><%= homeFeed.listSwitchUrl %>"
            title="<%= t('public.view_list_title') %>"
-           style="padding:6px 10px; font-size:12px; font-weight:600; text-decoration:none; display:inline-flex; align-items:center; gap:4px; border-left:1px solid #CBD5E1; <%= !isGrid ? 'background:var(--brand-dark, #0B132B); color:#fff;' : 'color:#475569;' %>">
+           style="padding:6px 10px; font-size:12px; font-weight:600; text-decoration:none; display:inline-flex; align-items:center; gap:4px; border-left:1px solid #CBD5E1; <%= !isGrid ? 'background:var(--brand-dark, #14532d); color:#fff;' : 'color:#475569;' %>">
           <span>☰</span><span><%= t('public.view_list') %></span>
         </a>
       </div>
@@ -107,7 +107,7 @@
       <% } %>
 
       <div style="display:flex; gap:6px; margin-left:auto;">
-        <button type="submit" style="padding:6px 14px; background:var(--brand-dark, #0B132B); color:#fff; border:none; border-radius:6px; font-size:13px; cursor:pointer;"><%= t('common.apply') %></button>
+        <button type="submit" style="padding:6px 14px; background:var(--brand-dark, #14532d); color:#fff; border:none; border-radius:6px; font-size:13px; cursor:pointer;"><%= t('common.apply') %></button>
         <a href="<%= homeBase %>?layout=<%= homeFeed.layout %>" style="padding:6px 12px; background:#F1F5F9; color:#334155; border-radius:6px; font-size:13px; text-decoration:none;"><%= t('public.filter_reset') %></a>
       </div>
     </form>
@@ -124,7 +124,7 @@
       <nav aria-label="<%= t('public.pagination') %>" style="display:flex; justify-content:center; flex-wrap:wrap; gap:6px; margin-top:20px;">
         <% for (let p = 1; p <= homeFeed.totalPages; p++) { %>
           <a href="<%= homeBase %><%= homeFeed.baseQuery %>page=<%= p %>"
-             style="padding:6px 12px; border-radius:6px; text-decoration:none; font-size:13px; font-weight:600; border:1px solid #CBD5E1; <%= p === homeFeed.page ? 'background:var(--brand-dark, #0B132B); color:#fff; border-color:var(--brand-dark, #0B132B);' : 'background:#fff; color:#0F172A;' %>">
+             style="padding:6px 12px; border-radius:6px; text-decoration:none; font-size:13px; font-weight:600; border:1px solid #CBD5E1; <%= p === homeFeed.page ? 'background:var(--brand-dark, #14532d); color:#fff; border-color:var(--brand-dark, #14532d);' : 'background:#fff; color:#0F172A;' %>">
             <%= p %>
           </a>
         <% } %>

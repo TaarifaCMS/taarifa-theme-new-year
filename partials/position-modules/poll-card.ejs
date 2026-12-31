@@ -33,9 +33,9 @@
      style="background:#FFFFFF; border:1px solid #E2E8F0; border-radius:10px; padding:16px; margin-bottom:18px; box-shadow:0 1px 2px rgba(15,23,42,0.04);">
   <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; margin-bottom:8px;">
     <% if (isStandalone) { %>
-      <h1 style="margin:0; font-size:22px; line-height:1.3; color:var(--brand-dark, #0B132B);"><%= p.title %></h1>
+      <h1 style="margin:0; font-size:22px; line-height:1.3; color:var(--brand-dark, #14532d);"><%= p.title %></h1>
     <% } else { %>
-      <h3 style="margin:0; font-size:16px; line-height:1.35; color:var(--brand-dark, #0B132B);">
+      <h3 style="margin:0; font-size:16px; line-height:1.35; color:var(--brand-dark, #14532d);">
         <a href="<%= pollHref %>" style="color:inherit; text-decoration:none;"><%= p.title %></a>
       </h3>
     <% } %>
@@ -73,7 +73,7 @@
     <% if (v.requires_auth && !p.effectively_closed) { %>
       <div style="font-size:13px; color:#475569; background:#F8FAFC; border:1px dashed #CBD5E1; border-radius:8px; padding:8px 10px; margin-bottom:8px;">
         <%= t('public.poll_auth_required_text') %>
-        <a href="<%= loginHref %>" style="font-weight:600; color:var(--brand-dark, #0B132B); margin-left:4px;"><%= t('public.poll_login_link') %></a>
+        <a href="<%= loginHref %>" style="font-weight:600; color:var(--brand-dark, #14532d); margin-left:4px;"><%= t('public.poll_login_link') %></a>
       </div>
     <% } %>
 
@@ -85,7 +85,7 @@
 
     <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
       <% if (v.can_vote) { %>
-        <button type="submit" style="padding:7px 14px; background:var(--brand-dark, #0B132B); color:#fff; border:none; border-radius:7px; font-size:13px; font-weight:600; cursor:pointer;">
+        <button type="submit" style="padding:7px 14px; background:var(--brand-dark, #14532d); color:#fff; border:none; border-radius:7px; font-size:13px; font-weight:600; cursor:pointer;">
           <%= v.has_voted ? t('public.poll_btn_revote') : t('public.poll_btn_vote') %>
         </button>
       <% } else if (v.has_voted) { %>
@@ -125,8 +125,8 @@
     const inputType = Number(p.allow_multiple) === 1 ? 'checkbox' : 'radio';
 
     const titleHtml = isStandalone
-      ? `<h1 style="margin:0; font-size:22px; line-height:1.3; color:var(--brand-dark, #0B132B);">${esc(p.title)}</h1>`
-      : `<h3 style="margin:0; font-size:16px; line-height:1.35; color:var(--brand-dark, #0B132B);"><a href="${esc(pollHref)}" style="color:inherit; text-decoration:none;">${esc(p.title)}</a></h3>`;
+      ? `<h1 style="margin:0; font-size:22px; line-height:1.3; color:var(--brand-dark, #14532d);">${esc(p.title)}</h1>`
+      : `<h3 style="margin:0; font-size:16px; line-height:1.35; color:var(--brand-dark, #14532d);"><a href="${esc(pollHref)}" style="color:inherit; text-decoration:none;">${esc(p.title)}</a></h3>`;
 
     const closedBadge = p.effectively_closed
       ? `<span style="flex-shrink:0; font-size:11px; font-weight:600; padding:2px 8px; border-radius:999px; background:#F1F5F9; color:#475569;">${esc(L.closedBadge)}</span>`
@@ -151,7 +151,7 @@
     }).join('');
 
     const authNotice = (v.requires_auth && !p.effectively_closed)
-      ? `<div style="font-size:13px; color:#475569; background:#F8FAFC; border:1px dashed #CBD5E1; border-radius:8px; padding:8px 10px; margin-bottom:8px;">${esc(L.authRequired)} <a href="${esc(loginHref)}" style="font-weight:600; color:var(--brand-dark, #0B132B); margin-left:4px;">${esc(L.loginLink)}</a></div>`
+      ? `<div style="font-size:13px; color:#475569; background:#F8FAFC; border:1px dashed #CBD5E1; border-radius:8px; padding:8px 10px; margin-bottom:8px;">${esc(L.authRequired)} <a href="${esc(loginHref)}" style="font-weight:600; color:var(--brand-dark, #14532d); margin-left:4px;">${esc(L.loginLink)}</a></div>`
       : '';
 
     const hiddenStatsNotice = (!v.can_see_results && !p.effectively_closed)
@@ -160,7 +160,7 @@
 
     let actionLeft = '<span></span>';
     if (v.can_vote) {
-      actionLeft = `<button type="submit" style="padding:7px 14px; background:var(--brand-dark, #0B132B); color:#fff; border:none; border-radius:7px; font-size:13px; font-weight:600; cursor:pointer;">${esc(v.has_voted ? L.btnRevote : L.btnVote)}</button>`;
+      actionLeft = `<button type="submit" style="padding:7px 14px; background:var(--brand-dark, #14532d); color:#fff; border:none; border-radius:7px; font-size:13px; font-weight:600; cursor:pointer;">${esc(v.has_voted ? L.btnRevote : L.btnVote)}</button>`;
     } else if (v.has_voted) {
       actionLeft = `<span style="font-size:12px; font-weight:600; color:#059669;">${esc(L.votedBadge)}</span>`;
     }
